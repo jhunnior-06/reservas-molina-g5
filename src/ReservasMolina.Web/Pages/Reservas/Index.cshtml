@@ -1,0 +1,85 @@
+@page
+@model ReservasMolina.Web.Pages.Reservas.IndexModel
+@{
+    var esWeb = User.IsInRole(nameof(Perfil.Web));
+    ViewData["Title"] = esWeb ? "Mis reservas" : "Reservas";
+}
+<h1 class="h3">@ViewData["Title"]</h1>
+<p class="text-muted">
+    @(esWeb ? "Sus reservas" : "Reservas de todos los canales"). Una retención vence a los pocos minutos si no se confirma.
+</p>
+
+@if (Model.Reservas.Count == 0)
+{
+    <div class="alert alert-info">Todavía no hay reservas. <a asp-page="/Salidas/Index">Ver salidas</a>.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Reserva</th>
+                    <th>Salida</th>
+                    <th>Asientos</th>
+                    <th>Canal</th>
+                    <th>Estado</th>
+                    @if (!esWeb) { <th>Registrada por</th> }
+                    <th>Vigencia</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Reservas)
+                {
+                    <tr>
+                        <td>#@r.ReservaId</td>
+                        <td>@r.Ruta<br /><small class="text-muted">@HoraLima.Formatear(r.SaleUtc)</small></td>
+                        <td>@r.Asientos</td>
+                        <td>@(r.Canal == "WEB" ? "Web" : "Boletería")</td>
+                        <td>
+                            @{
+                                var (clase, texto) = r.Estado switch
+                                {
+                                    "CONFIRMADA" => ("text-bg-success", "Confirmada"),
+                                    "RETENIDA" when r.EstaRetenida => ("text-bg-warning", "Retenida"),
+                                    "RETENIDA" => ("text-bg-secondary", "Vencida"),
+                                    "CANCELADA" => ("text-bg-light border", "Cancelada"),
+                                    "EXPIRADA" => ("text-bg-secondary", "Expirada"),
+                                    _ => ("text-bg-light", r.Estado)
+                                };
+                            }
+                            <span class="badge @clase">@texto</span>
+                        </td>
+                        @if (!esWeb) { <td class="small">@r.CreadaPor</td> }
+                        <td class="small">
+                            @if (r.EstaRetenida)
+                            {
+                                <span class="cuenta-regresiva" data-segundos="@r.SegundosRestantes">@r.SegundosRestantes s</span>
+                            }
+                            else if (r.ConfirmadaUtc is not null)
+                            {
+                                <span>Confirmada el @HoraLima.Formatear(r.ConfirmadaUtc.Value)</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (r.EstaRetenida)
+                            {
+                                <form method="post" asp-page-handler="Confirmar" asp-route-id="@r.ReservaId" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Confirmar</button>
+                                </form>
+                                <form method="post" asp-page-handler="Cancelar" asp-route-id="@r.ReservaId" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

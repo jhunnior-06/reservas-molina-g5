@@ -1,0 +1,49 @@
+@page
+@model ReservasMolina.Web.Pages.Supervision.IndexModel
+@{
+    ViewData["Title"] = "Ocupación";
+}
+<h1 class="h3">Reporte de ocupación por salida</h1>
+<p class="text-muted">Vista <code>venta.v_OcupacionSalida</code>. Sin datos personales de pasajeros. Horas en hora de Lima.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4"><div class="card text-center"><div class="card-body">
+        <div class="display-6">@Model.Ocupacion.Count</div><div class="text-muted small">Salidas</div></div></div></div>
+    <div class="col-sm-4"><div class="card text-center"><div class="card-body">
+        <div class="display-6">@Model.Ocupacion.Sum(o => o.Confirmados)</div><div class="text-muted small">Asientos confirmados</div></div></div></div>
+    <div class="col-sm-4"><div class="card text-center"><div class="card-body">
+        <div class="display-6">@Model.Ocupacion.Sum(o => o.Retenidos)</div><div class="text-muted small">Asientos retenidos ahora</div></div></div></div>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Salida</th><th>Ruta</th><th>Fecha y hora</th>
+                <th class="text-center">Total</th><th class="text-center">Libres</th>
+                <th class="text-center">Retenidos</th><th class="text-center">Confirmados</th>
+                <th style="width: 22%">Ocupación confirmada</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model.Ocupacion)
+            {
+                <tr>
+                    <td>#@o.SalidaId</td>
+                    <td>@o.Ruta</td>
+                    <td>@HoraLima.Formatear(o.SaleUtc)</td>
+                    <td class="text-center">@o.TotalAsientos</td>
+                    <td class="text-center">@o.Libres</td>
+                    <td class="text-center">@o.Retenidos</td>
+                    <td class="text-center">@o.Confirmados</td>
+                    <td>
+                        <div class="progress" role="progressbar" aria-valuenow="@o.PorcentajeOcupacion" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar bg-molina" style="width: @(o.PorcentajeOcupacion.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                        </div>
+                        <small>@o.PorcentajeOcupacion.ToString("0.0") %</small>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

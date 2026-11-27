@@ -1,0 +1,28 @@
+@page "{id:int?}"
+@model ReservasMolina.Web.Pages.Pasajeros.EditarModel
+@{
+    ViewData["Title"] = Model.EsNuevo ? "Nuevo pasajero" : "Editar pasajero";
+}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <a asp-page="./Index" class="small">&larr; Volver a pasajeros</a>
+        <h1 class="h3 mt-2">@ViewData["Title"]</h1>
+        @if (Model.MensajeError is not null)
+        {
+            <div class="alert alert-danger">@Model.MensajeError</div>
+        }
+        <form method="post">
+            <div class="mb-3">
+                <label asp-for="Formulario.Codigo" class="form-label">Código</label>
+                <input asp-for="Formulario.Codigo" class="form-control" placeholder="P-26" />
+                <span asp-validation-for="Formulario.Codigo" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Formulario.Nombre" class="form-label">Nombre (ficticio)</label>
+                <input asp-for="Formulario.Nombre" class="form-control" />
+                <span asp-validation-for="Formulario.Nombre" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </form>
+    </div>
+</div>

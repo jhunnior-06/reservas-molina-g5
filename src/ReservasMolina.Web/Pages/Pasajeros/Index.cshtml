@@ -1,0 +1,44 @@
+@page
+@model ReservasMolina.Web.Pages.Pasajeros.IndexModel
+@{
+    ViewData["Title"] = "Pasajeros";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Pasajeros</h1>
+        <p class="text-muted mb-0">Datos ficticios para las pruebas. La baja es lógica: se conserva el historial.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-2">
+            <input asp-for="Codigo" class="form-control form-control-sm" placeholder="Código, p. ej. P-20" />
+            <button type="submit" class="btn btn-sm btn-outline-primary">Buscar</button>
+        </form>
+        <a asp-page="./Editar" class="btn btn-sm btn-primary">Nuevo pasajero</a>
+    </div>
+</div>
+
+<table class="table align-middle">
+    <thead class="table-light">
+        <tr><th>Código</th><th>Nombre</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model.Pasajeros)
+        {
+            <tr class="@(p.Activo ? "" : "text-muted")">
+                <td>@p.Codigo</td>
+                <td>@p.Nombre</td>
+                <td>@(p.Activo ? "Activo" : "Inactivo")</td>
+                <td class="text-end">
+                    <a asp-page="./Editar" asp-route-id="@p.PasajeroId" class="btn btn-sm btn-outline-primary">Editar</a>
+                    @if (p.Activo)
+                    {
+                        <form method="post" asp-page-handler="Desactivar" asp-route-id="@p.PasajeroId" class="d-inline"
+                              onsubmit="return confirm('¿Desactivar al pasajero @p.Codigo?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Desactivar</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
