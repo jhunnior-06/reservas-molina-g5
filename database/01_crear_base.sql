@@ -1,0 +1,223 @@
+/* =====================================================================
+   IS-382 Gestión de Entornos de Bases de Datos – Proyecto final, Grupo 5
+   Sistema de reservas de asientos – Transportes Molina Perú (Huamanga)
+
+   Script 01: base de datos, esquemas, tablas, restricciones e índices
+   Requisito: SQL Server 2016 SP1 o posterior (incluida la edición Express)
+
+   ATENCIÓN: si la base ya existe, este script la elimina y la vuelve a
+   crear. Úselo solo en el entorno de laboratorio.
+   ===================================================================== */
+USE master;
+GO
+
+IF DB_ID(N'IS382_Grupo5_Molina') IS NOT NULL
+BEGIN
+    ALTER DATABASE IS382_Grupo5_Molina SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE IS382_Grupo5_Molina;
+END;
+GO
+
+CREATE DATABASE IS382_Grupo5_Molina;
+GO
+
+-- Modelo de recuperación simple (política de respaldo del piloto) y
+-- READ COMMITTED basado en bloqueos para las demostraciones de aislamiento.
+ALTER DATABASE IS382_Grupo5_Molina SET RECOVERY SIMPLE;
+ALTER DATABASE IS382_Grupo5_Molina SET READ_COMMITTED_SNAPSHOT OFF;
+ALTER DATABASE IS382_Grupo5_Molina SET ALLOW_SNAPSHOT_ISOLATION OFF;
+GO
+
+USE IS382_Grupo5_Molina;
+GO
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+CREATE SCHEMA cat   AUTHORIZATION dbo;   -- catálogos
+GO
+CREATE SCHEMA venta AUTHORIZATION dbo;   -- salidas y reservas
+GO
+CREATE SCHEMA aud   AUTHORIZATION dbo;   -- auditoría
+GO
+CREATE SCHEMA seg   AUTHORIZATION dbo;   -- usuarios de la aplicación web
+GO
+CREATE SCHEMA lab   AUTHORIZATION dbo;   -- laboratorio de concurrencia (demostraciones)
+GO
+
+/* ---------------------------------------------------------------------
+   Catálogos
+   --------------------------------------------------------------------- */
+CREATE TABLE cat.Parametro (
+    Clave        varchar(40)   NOT NULL CONSTRAINT PK_Parametro PRIMARY KEY,
+    ValorEntero  int           NOT NULL CONSTRAINT CK_Parametro_Valor CHECK (ValorEntero > 0),
+    Descripcion  nvarchar(200) NULL
+);
+
+CREATE TABLE cat.Terminal (
+    TerminalId  int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Terminal PRIMARY KEY,
+    Nombre      nvarchar(100) NOT NULL,
+    Ciudad      nvarchar(60)  NOT NULL,
+    Direccion   nvarchar(160) NOT NULL
+);
+
+CREATE TABLE cat.Ruta (
+    RutaId     int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Ruta PRIMARY KEY,
+    OrigenId   int NOT NULL CONSTRAINT FK_Ruta_Origen  REFERENCES cat.Terminal (TerminalId),
+    DestinoId  int NOT NULL CONSTRAINT FK_Ruta_Destino REFERENCES cat.Terminal (TerminalId),
+    Activa     bit NOT NULL CONSTRAINT DF_Ruta_Activa DEFAULT (1),
+    CONSTRAINT CK_Ruta_OrigenDistintoDestino CHECK (OrigenId <> DestinoId),
+    CONSTRAINT UQ_Ruta_OrigenDestino UNIQUE (OrigenId, DestinoId)
+);
+
+CREATE TABLE cat.Bus (
+    BusId     int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Bus PRIMARY KEY,
+    Codigo    nvarchar(20) NOT NULL CONSTRAINT UQ_Bus_Codigo UNIQUE,
+    Servicio  varchar(12)  NOT NULL CONSTRAINT CK_Bus_Servicio CHECK (Servicio IN ('ECONOMICO', 'VIP', 'SUITE')),
+    Activo    bit NOT NULL CONSTRAINT DF_Bus_Activo DEFAULT (1)
+);
+
+-- Croquis (plantilla) de asientos de cada vehículo
+CREATE TABLE cat.AsientoBus (
+    BusId          int      NOT NULL CONSTRAINT FK_AsientoBus_Bus REFERENCES cat.Bus (BusId),
+    NumeroAsiento  smallint NOT NULL CONSTRAINT CK_AsientoBus_Numero CHECK (NumeroAsiento > 0),
+    Piso           tinyint  NOT NULL CONSTRAINT CK_AsientoBus_Piso CHECK (Piso IN (1, 2)),
+    Tipo           varchar(12) NOT NULL CONSTRAINT CK_AsientoBus_Tipo CHECK (Tipo IN ('SEMICAMA', 'CAMA', 'CAMA180')),
+    CONSTRAINT PK_AsientoBus PRIMARY KEY (BusId, NumeroAsiento)
+);
+
+CREATE TABLE cat.Pasajero (
+    PasajeroId  int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Pasajero PRIMARY KEY,
+    CodigoDemo  nvarchar(20)  NOT NULL CONSTRAINT UQ_Pasajero_Codigo UNIQUE,
+    Nombre      nvarchar(100) NOT NULL,
+    Activo      bit NOT NULL CONSTRAINT DF_Pasajero_Activo DEFAULT (1)
+);
+
+/* ---------------------------------------------------------------------
+   Venta
+   --------------------------------------------------------------------- */
+CREATE TABLE venta.Salida (
+    SalidaId  int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Salida PRIMARY KEY,
+    RutaId    int NOT NULL CONSTRAINT FK_Salida_Ruta REFERENCES cat.Ruta (RutaId),
+    BusId     int NOT NULL CONSTRAINT FK_Salida_Bus  REFERENCES cat.Bus (BusId),
+    SaleUtc   datetime2(3) NOT NULL,
+    Estado    varchar(12)  NOT NULL CONSTRAINT DF_Salida_Estado DEFAULT ('ABIERTA')
+              CONSTRAINT CK_Salida_Estado CHECK (Estado IN ('ABIERTA', 'CERRADA', 'CANCELADA')),
+    CONSTRAINT UQ_Salida_BusHora UNIQUE (BusId, SaleUtc)
+);
+
+-- Inventario de cupos: una fila estable por asiento y salida (sobre ella se toman los bloqueos)
+CREATE TABLE venta.AsientoSalida (
+    SalidaId       int      NOT NULL CONSTRAINT FK_AsientoSalida_Salida REFERENCES venta.Salida (SalidaId),
+    NumeroAsiento  smallint NOT NULL CONSTRAINT CK_AsientoSalida_Numero CHECK (NumeroAsiento > 0),
+    CONSTRAINT PK_AsientoSalida PRIMARY KEY (SalidaId, NumeroAsiento)
+);
+
+CREATE TABLE venta.Reserva (
+    ReservaId      bigint IDENTITY(1,1) NOT NULL CONSTRAINT PK_Reserva PRIMARY KEY,
+    SalidaId       int NOT NULL CONSTRAINT FK_Reserva_Salida REFERENCES venta.Salida (SalidaId),
+    SolicitanteId  int NOT NULL CONSTRAINT FK_Reserva_Solicitante REFERENCES cat.Pasajero (PasajeroId),
+    Canal          varchar(12) NOT NULL CONSTRAINT CK_Reserva_Canal  CHECK (Canal  IN ('BOLETERIA', 'WEB')),
+    Estado         varchar(12) NOT NULL CONSTRAINT CK_Reserva_Estado CHECK (Estado IN ('RETENIDA', 'CONFIRMADA', 'CANCELADA', 'EXPIRADA')),
+    CreadaPor      sysname      NOT NULL,
+    CreadaUtc      datetime2(3) NOT NULL CONSTRAINT DF_Reserva_CreadaUtc DEFAULT (SYSUTCDATETIME()),
+    VenceUtc       datetime2(3) NOT NULL,
+    ConfirmadaUtc  datetime2(3) NULL,
+    CONSTRAINT CK_Reserva_Vencimiento  CHECK (VenceUtc > CreadaUtc),
+    CONSTRAINT CK_Reserva_Confirmacion CHECK (
+           (Estado = 'CONFIRMADA' AND ConfirmadaUtc IS NOT NULL)
+        OR (Estado IN ('RETENIDA', 'EXPIRADA') AND ConfirmadaUtc IS NULL)
+        OR  Estado = 'CANCELADA'),
+    -- permite que el detalle referencie la pareja (reserva, salida)
+    CONSTRAINT UQ_Reserva_ReservaSalida UNIQUE (ReservaId, SalidaId)
+);
+
+CREATE TABLE venta.DetalleReserva (
+    DetalleId      bigint IDENTITY(1,1) NOT NULL CONSTRAINT PK_DetalleReserva PRIMARY KEY,
+    ReservaId      bigint   NOT NULL,
+    SalidaId       int      NOT NULL,
+    NumeroAsiento  smallint NOT NULL,
+    PasajeroId     int      NOT NULL CONSTRAINT FK_Detalle_Pasajero REFERENCES cat.Pasajero (PasajeroId),
+    LiberadaUtc    datetime2(3) NULL,     -- NULL = ocupación vigente
+    -- todos los detalles pertenecen a la salida de su cabecera
+    CONSTRAINT FK_Detalle_Reserva FOREIGN KEY (ReservaId, SalidaId)
+        REFERENCES venta.Reserva (ReservaId, SalidaId),
+    -- el asiento debe existir en el inventario de esa salida
+    CONSTRAINT FK_Detalle_AsientoSalida FOREIGN KEY (SalidaId, NumeroAsiento)
+        REFERENCES venta.AsientoSalida (SalidaId, NumeroAsiento),
+    CONSTRAINT UQ_Detalle_ReservaAsiento UNIQUE (ReservaId, NumeroAsiento)
+);
+
+/* ---------------------------------------------------------------------
+   Auditoría
+   --------------------------------------------------------------------- */
+CREATE TABLE aud.EventoReserva (
+    EventoId        bigint IDENTITY(1,1) NOT NULL CONSTRAINT PK_EventoReserva PRIMARY KEY,
+    ReservaId       bigint       NOT NULL CONSTRAINT FK_Evento_Reserva REFERENCES venta.Reserva (ReservaId),
+    Actor           sysname      NOT NULL,
+    FechaUtc        datetime2(3) NOT NULL,
+    Accion          varchar(16)  NOT NULL,
+    EstadoAnterior  varchar(12)  NULL,    -- NULL en el evento de creación
+    EstadoNuevo     varchar(12)  NOT NULL
+);
+
+/* ---------------------------------------------------------------------
+   Usuarios de la aplicación web (las claves se guardan como hash PBKDF2)
+   --------------------------------------------------------------------- */
+CREATE TABLE seg.UsuarioApp (
+    UsuarioId          int IDENTITY(1,1) NOT NULL CONSTRAINT PK_UsuarioApp PRIMARY KEY,
+    Usuario            nvarchar(50)  NOT NULL CONSTRAINT UQ_UsuarioApp_Usuario UNIQUE,
+    ClaveHash          varchar(200)  NOT NULL,
+    Perfil             varchar(12)   NOT NULL CONSTRAINT CK_UsuarioApp_Perfil
+                       CHECK (Perfil IN ('BOLETERIA', 'WEB', 'SUPERVISION')),
+    Activo             bit           NOT NULL CONSTRAINT DF_UsuarioApp_Activo DEFAULT (1),
+    IntentosFallidos   tinyint       NOT NULL CONSTRAINT DF_UsuarioApp_Intentos DEFAULT (0),
+    BloqueadoHastaUtc  datetime2(3)  NULL,
+    UltimoAccesoUtc    datetime2(3)  NULL
+);
+
+-- Claves de ASP.NET Core Data Protection (cifran las cookies de sesión).
+-- Se guardan en la base para que todas las instancias de la web compartan
+-- las mismas claves (en Vercel puede haber varias instancias a la vez).
+CREATE TABLE seg.ClaveProteccion (
+    ClaveId        int IDENTITY(1,1) NOT NULL CONSTRAINT PK_ClaveProteccion PRIMARY KEY,
+    NombreAmigable nvarchar(100) NOT NULL,
+    Xml            nvarchar(max) NOT NULL,
+    CreadaUtc      datetime2(3)  NOT NULL CONSTRAINT DF_ClaveProteccion_Creada DEFAULT (SYSUTCDATETIME())
+);
+GO
+
+/* ---------------------------------------------------------------------
+   Índices
+   --------------------------------------------------------------------- */
+-- Regla central: una sola ocupación activa por cupo (salida + asiento)
+CREATE UNIQUE NONCLUSTERED INDEX UX_DetalleReserva_CupoActivo
+    ON venta.DetalleReserva (SalidaId, NumeroAsiento)
+    WHERE LiberadaUtc IS NULL;
+
+-- Búsqueda de salidas por ruta y fecha
+CREATE NONCLUSTERED INDEX IX_Salida_Ruta_Sale
+    ON venta.Salida (RutaId, SaleUtc) INCLUDE (BusId, Estado);
+
+-- Proceso de expiración de retenciones
+CREATE NONCLUSTERED INDEX IX_Reserva_Estado_Vence
+    ON venta.Reserva (Estado, VenceUtc);
+
+-- Consulta de trazabilidad por reserva
+CREATE NONCLUSTERED INDEX IX_EventoReserva_Reserva_Fecha
+    ON aud.EventoReserva (ReservaId, FechaUtc);
+
+-- Apoyo a la clave foránea hacia Pasajero
+CREATE NONCLUSTERED INDEX IX_DetalleReserva_Pasajero
+    ON venta.DetalleReserva (PasajeroId);
+GO
+
+/* ---------------------------------------------------------------------
+   Parámetros configurables
+   --------------------------------------------------------------------- */
+INSERT cat.Parametro (Clave, ValorEntero, Descripcion)
+VALUES ('MINUTOS_RETENCION', 10, N'Minutos que dura una retención antes de vencer (valor de prueba).');
+GO
+
+PRINT N'Script 01 completado: base IS382_Grupo5_Molina creada.';
+GO
