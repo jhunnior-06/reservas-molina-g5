@@ -1,0 +1,9 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+<h1 class="h3 text-danger">Ocurrió un error inesperado</h1>
+<p>No se pudo completar la operación. Si el problema continúa, informe al administrador indicando este código:</p>
+<p><code>@Model.CodigoSolicitud</code></p>
+<a class="btn btn-primary" asp-page="/Index">Volver al inicio</a>

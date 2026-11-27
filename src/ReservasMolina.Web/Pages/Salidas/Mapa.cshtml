@@ -1,0 +1,101 @@
+@page "{id:int}"
+@model ReservasMolina.Web.Pages.Salidas.MapaModel
+@{
+    var mapa = Model.Mapa!;
+    ViewData["Title"] = $"Salida #{mapa.Salida.SalidaId}";
+}
+<div class="mb-3">
+    <a asp-page="./Index" class="small">&larr; Volver a las salidas</a>
+    <h1 class="h3 mt-2 mb-0">@mapa.Salida.Ruta · @HoraLima.Formatear(mapa.Salida.SaleUtc)</h1>
+    <p class="text-muted mb-0">
+        Salida #@mapa.Salida.SalidaId · @mapa.Salida.Libres libres · @mapa.Salida.Retenidos retenidos · @mapa.Salida.Confirmados confirmados
+    </p>
+</div>
+
+@if (Model.MensajeError is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.MensajeError</div>
+}
+
+<form method="post" id="form-reserva">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="d-flex gap-3 small mb-2">
+                <span><span class="leyenda asiento-libre"></span> Libre</span>
+                <span><span class="leyenda asiento-seleccionado"></span> Seleccionado</span>
+                <span><span class="leyenda asiento-retenido"></span> Retenido</span>
+                <span><span class="leyenda asiento-confirmado"></span> Confirmado</span>
+            </div>
+            @foreach (var piso in mapa.Asientos.GroupBy(a => a.Piso).OrderBy(g => g.Key))
+            {
+                <div class="card mb-3">
+                    <div class="card-header py-2">Piso @piso.Key</div>
+                    <div class="card-body">
+                        <div class="mapa-asientos">
+                            @foreach (var a in piso)
+                            {
+                                var libre = a.Estado == EstadoAsiento.Libre;
+                                var estado = a.Estado.ToString().ToLowerInvariant();
+                                var titulo = libre ? $"Asiento {a.Numero} · {a.Tipo} · libre"
+                                    : a.Estado == EstadoAsiento.Retenido && a.VenceUtc is not null
+                                        ? $"Asiento {a.Numero} · retenido hasta {HoraLima.DesdeUtc(a.VenceUtc.Value):HH:mm}"
+                                        : $"Asiento {a.Numero} · {estado}";
+                                <label class="asiento asiento-@estado" title="@titulo">
+                                    <input type="checkbox" name="Asientos" value="@a.Numero" class="sel-asiento"
+                                           disabled="@(!libre)" aria-label="@titulo" />
+                                    <span>@a.Numero</span>
+                                    <small>@(libre ? "Libre" : estado == "retenido" ? "Retenido" : "Vendido")</small>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 1rem">
+                <div class="card-body">
+                    <h2 class="h5">Su reserva</h2>
+                    <p class="small text-muted">
+                        Elija hasta @ReservaService.MaximoAsientos asientos. Se retendrán por unos minutos;
+                        luego confírmelos en "@(User.IsInRole(nameof(Perfil.Web)) ? "Mis reservas" : "Reservas")".
+                    </p>
+                    <p class="mb-2">Asientos: <strong id="resumen-asientos">ninguno</strong></p>
+
+                    <div class="mb-3">
+                        <label asp-for="Pasajero1" class="form-label">Pasajero del asiento de menor número</label>
+                        <select asp-for="Pasajero1" class="form-select" required>
+                            <option value="">Elija…</option>
+                            @foreach (var p in Model.Pasajeros)
+                            {
+                                <option value="@p.PasajeroId">@p.Codigo</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3" id="bloque-pasajero2" hidden>
+                        <label asp-for="Pasajero2" class="form-label">Pasajero del segundo asiento</label>
+                        <select asp-for="Pasajero2" class="form-select">
+                            <option value="">Elija…</option>
+                            @foreach (var p in Model.Pasajeros)
+                            {
+                                <option value="@p.PasajeroId">@p.Codigo</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100" id="btn-reservar" disabled>Retener asientos</button>
+                    <p class="small text-muted mt-3 mb-0">
+                        La disponibilidad se vuelve a comprobar en SQL Server al reservar: si otra persona tomó el asiento
+                        antes, se le avisará y podrá elegir otro.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        iniciarMapaAsientos(@ReservaService.MaximoAsientos);
+    </script>
+}
