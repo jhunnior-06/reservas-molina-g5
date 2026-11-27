@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Capa de lógica de negocio: modelos, reglas, servicios y contratos (sin dependencias externas) -->
+  <PropertyGroup>
+    <RootNamespace>ReservasMolina.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

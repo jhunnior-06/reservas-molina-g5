@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Capa de acceso a datos: ADO.NET sobre los procedimientos almacenados de SQL Server -->
+  <PropertyGroup>
+    <RootNamespace>ReservasMolina.Data</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ReservasMolina.Core\ReservasMolina.Core.csproj" />
+  </ItemGroup>
+</Project>

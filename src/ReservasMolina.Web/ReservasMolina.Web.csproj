@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Capa de presentación: Razor Pages, autenticación y configuración -->
+  <PropertyGroup>
+    <RootNamespace>ReservasMolina.Web</RootNamespace>
+    <UserSecretsId>reservas-molina-g5-is382</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ReservasMolina.Core\ReservasMolina.Core.csproj" />
+    <ProjectReference Include="..\ReservasMolina.Data\ReservasMolina.Data.csproj" />
+  </ItemGroup>
+</Project>
