@@ -70,13 +70,18 @@ Server=tcp:<servidor>.database.windows.net,1433;Database=IS382_Grupo5_Molina;Use
 ## 5. Despliegue en Vercel
 
 1. Suba el repositorio a GitHub (`jhunnior-06/reservas-molina-g5`).
-2. En Vercel: **Add New… → Project → Import** el repositorio. Vercel detecta el `Dockerfile` en la raíz.
-3. En **Settings → Environment Variables**, cree estas seis variables con las cadenas de Azure:
-   `ConnectionStrings__Autenticacion`, `ConnectionStrings__Boleteria`, `ConnectionStrings__Web`,
-   `ConnectionStrings__Supervision`, `ConnectionStrings__Laboratorio` y `ConnectionStrings__Tareas`.
+El plan gratuito **Hobby** sirve: el *Container Runtime* de Vercel (en beta) está disponible en todos los planes. Hobby es para uso personal y no comercial, lo que corresponde a un proyecto académico.
+
+1. Suba el repositorio a GitHub (`jhunnior-06/reservas-molina-g5`).
+2. En Vercel: **Add New… → Project → Import** el repositorio. Vercel no reconoce otro framework, así que elige el *preset* **Container** y construye el `Dockerfile` de la raíz. Si muestra otro preset, cámbielo a **Container** en *Framework Preset*.
+3. En **Settings → Environment Variables**, cree estas variables:
+   - `PORT` = `8080`. **Es obligatoria**: Vercel envía el tráfico al puerto 80 si no se indica otro, y la imagen corre con un usuario sin privilegios que no puede abrir el 80.
+   - Las seis cadenas de Azure: `ConnectionStrings__Autenticacion`, `ConnectionStrings__Boleteria`, `ConnectionStrings__Web`, `ConnectionStrings__Supervision`, `ConnectionStrings__Laboratorio` y `ConnectionStrings__Tareas`.
 4. Pulse **Deploy**. Para comprobarlo, abra `https://<proyecto>.vercel.app/health`: debe responder `Healthy`.
 
-Si su plan de Vercel no permite contenedores, el mismo `Dockerfile` funciona en **Azure App Service** (Web App para contenedores), con las mismas variables de entorno.
+Notas del plan gratuito: sin tráfico durante 5 minutos, la instancia se apaga y la siguiente visita tarda unos segundos más en responder (arranque en frío). Antes de la defensa, abra `/health` una vez para "despertarla".
+
+Si Vercel falla, el mismo `Dockerfile` funciona en **Azure App Service** (Web App para contenedores), con las mismas variables de entorno.
 
 **Probar la imagen en local antes de desplegar (opcional):**
 
