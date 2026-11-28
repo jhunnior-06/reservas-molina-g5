@@ -31,6 +31,14 @@ ENCABEZADO = """/* =============================================================
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
+
+-- Si la base ya está instalada, no se vuelve a ejecutar nada (evita errores y datos repetidos).
+IF OBJECT_ID(N'cat.Parametro') IS NOT NULL
+BEGIN
+    PRINT N'La base ya está instalada. Para actualizarla use los scripts de actualización (por ejemplo, 10_registro_clientes.sql).';
+    SET NOEXEC ON;
+END;
+GO
 """
 
 
@@ -46,6 +54,7 @@ def main() -> None:
     partes = [ENCABEZADO, seccion("01_crear_base.sql (desde la creación de esquemas)",
                                   s01[s01.index("SET ANSI_NULLS ON;"):])]
     partes += [seccion(n, (BASE / n).read_text(encoding="utf-8")) for n in SCRIPTS]
+    partes.append("\nSET NOEXEC OFF;\nGO\n")
     destino = BASE / "azure" / "instalar_azure.sql"
     destino.write_text("".join(partes), encoding="utf-8")
     print(f"Generado {destino}")

@@ -21,6 +21,14 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
+-- Si la base ya está instalada, no se vuelve a ejecutar nada (evita errores y datos repetidos).
+IF OBJECT_ID(N'cat.Parametro') IS NOT NULL
+BEGIN
+    PRINT N'La base ya está instalada. Para actualizarla use los scripts de actualización (por ejemplo, 10_registro_clientes.sql).';
+    SET NOEXEC ON;
+END;
+GO
+
 /* #####################################################################
    01_crear_base.sql (desde la creación de esquemas)
    ##################################################################### */
@@ -1483,4 +1491,7 @@ ORDER BY m.name;
 GO
 
 PRINT N'Script 09 completado: usuarios de la aplicación creados.';
+GO
+
+SET NOEXEC OFF;
 GO
