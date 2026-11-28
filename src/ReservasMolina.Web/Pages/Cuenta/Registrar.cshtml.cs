@@ -62,16 +62,16 @@ public class RegistrarModel : PageModel
         [Display(Name = "Usuario")]
         public string Usuario { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Escriba una clave.")]
+        [Required(ErrorMessage = "Escriba una contraseña.")]
         [StringLength(128, MinimumLength = 8, ErrorMessage = "Mínimo 8 caracteres.")]
         [DataType(DataType.Password)]
-        [Display(Name = "Clave")]
+        [Display(Name = "Contraseña")]
         public string Clave { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Repita la clave.")]
-        [Compare(nameof(Clave), ErrorMessage = "Las claves no coinciden.")]
+        [Required(ErrorMessage = "Repita la contraseña.")]
+        [Compare(nameof(Clave), ErrorMessage = "Las contraseñas no coinciden.")]
         [DataType(DataType.Password)]
-        [Display(Name = "Repetir clave")]
+        [Display(Name = "Repetir contraseña")]
         public string ConfirmarClave { get; set; } = string.Empty;
     }
 }

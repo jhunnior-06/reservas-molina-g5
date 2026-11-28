@@ -46,7 +46,7 @@ public class IngresarModel : PageModel
         [StringLength(50)]
         public string Usuario { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Ingrese su clave.")]
+        [Required(ErrorMessage = "Ingrese su contraseña.")]
         [DataType(DataType.Password)]
         public string Clave { get; set; } = string.Empty;
     }

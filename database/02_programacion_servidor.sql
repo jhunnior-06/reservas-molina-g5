@@ -635,7 +635,7 @@ BEGIN
     IF @Usuario IS NULL OR LEN(@Usuario) NOT BETWEEN 4 AND 30 OR @Usuario LIKE '%[^a-z0-9._]%'
         THROW 50041, N'El usuario debe tener entre 4 y 30 caracteres: letras minúsculas, números, punto o guion bajo.', 1;
     IF @ClaveHash NOT LIKE 'PBKDF2-SHA512$%'
-        THROW 50042, N'La clave no tiene un formato válido.', 1;
+        THROW 50042, N'La contraseña no tiene un formato válido.', 1;
 
     BEGIN TRY
         INSERT seg.UsuarioApp (Usuario, ClaveHash, Perfil, NombreCompleto, Correo)

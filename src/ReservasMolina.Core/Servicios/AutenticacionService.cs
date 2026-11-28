@@ -13,7 +13,7 @@ namespace ReservasMolina.Core.Servicios;
 /// </summary>
 public sealed class AutenticacionService
 {
-    public const string MensajeGenerico = "Usuario o clave incorrectos.";
+    public const string MensajeGenerico = "Usuario o contraseña incorrectos.";
 
     private readonly ICredencialesRepositorio _credenciales;
     private readonly TimeProvider _reloj;
@@ -75,9 +75,9 @@ public sealed class AutenticacionService
         if (correo.Length > 120 || !ClienteService.EsCorreoValido(correo))
             throw new ValidacionException("Escriba un correo electrónico válido.");
         if (!EsClaveSegura(clave))
-            throw new ValidacionException("La clave debe tener al menos 8 caracteres, con mayúsculas, minúsculas y números.");
+            throw new ValidacionException("La contraseña debe tener al menos 8 caracteres, con mayúsculas, minúsculas y números.");
         if (clave != datos.ConfirmarClave)
-            throw new ValidacionException("Las claves no coinciden.");
+            throw new ValidacionException("Las contraseñas no coinciden.");
 
         await _credenciales.RegistrarClienteAsync(usuario, nombre, correo, HashClaves.Crear(clave), ct);
         return ResultadoAutenticacion.Correcto(usuario, Perfil.Web);
