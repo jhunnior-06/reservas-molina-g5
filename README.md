@@ -71,3 +71,7 @@ Siga `docs/manual-tecnico.md`: la sección 4 cubre Azure SQL y la sección 5, Ve
 
 ---
 Proyecto académico. Los pasajeros y usuarios son ficticios; los datos de la empresa provienen de su información pública.
+
+## Créditos de imágenes
+
+- Pampa de la Quinua (Ayacucho), foto de Rodrigo Alomía Díaz, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es), vía [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pampa_de_la_Quinua.jpg).
