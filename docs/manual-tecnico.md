@@ -57,6 +57,12 @@ Copie el resultado y ejecute en SSMS:
 ## 4. Base de datos en Azure SQL
 
 1. En el portal de Azure, cree un **SQL Database** llamado `IS382_Grupo5_Molina`. Si está disponible, use la oferta gratuita (*free offer*). Cree un servidor nuevo con autenticación SQL.
+
+   Notas de la suscripción Azure for Students usada en el proyecto:
+   - Solo admite ciertas regiones (directiva *Allowed resource deployment regions*); se consultan en **Directiva → Tareas**. Una región fuera de la lista da el error `RequestDisallowedByAzure`.
+   - En las regiones permitidas sin cupo para servidores nuevos, el portal lo avisa al elegir la ubicación.
+   - La oferta gratuita no está disponible en **Chile Central** (`ProvisioningDisabled`). Allí se usó el nivel **Básico (5 DTU, 1 GB)**, unos USD 6.86 al mes que se descuentan del crédito de estudiante, sin tarjeta.
+   - Servidor del proyecto: `molina-g5-briam.database.windows.net` (Chile Central).
 2. En el servidor, vaya a **Redes**: agregue su IP para conectarse con SSMS. Para que Vercel pueda conectarse, agregue la regla `0.0.0.0 – 255.255.255.255`; es un riesgo documentado en `docs/arquitectura.md`, así que retírela después de la defensa.
 3. En SSMS, conéctese a `<servidor>.database.windows.net` **seleccionando la base** `IS382_Grupo5_Molina` (Opciones → Conectar a la base de datos).
 4. Abra `database/azure/instalar_azure.sql`, cambie las contraseñas de la sección 09 y ejecútelo completo.
