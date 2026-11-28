@@ -39,3 +39,75 @@ a { color: var(--molina); }
 .asiento:has(input:focus-visible) { outline: 3px solid #0d6efd; outline-offset: 2px; }
 
 .leyenda { display: inline-block; width: 1rem; height: 1rem; border: 2px solid; border-radius: .25rem; vertical-align: -2px; }
+
+/* ---------- Portada con fotos (paisaje de Ayacucho) ---------- */
+:root {
+    --molina-oscuro: #5a120f;
+    --molina-dorado: #f2b705;
+    --foto-pampa: url("https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Pampa_de_la_Quinua.jpg/1920px-Pampa_de_la_Quinua.jpg");
+}
+
+.portada {
+    position: relative;
+    min-height: 520px;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--molina-oscuro) var(--foto-pampa) center 35% / cover no-repeat;
+    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .18);
+}
+.portada::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, rgba(90, 18, 15, .92) 0%, rgba(140, 29, 24, .72) 40%, rgba(0, 0, 0, .05) 75%);
+}
+.portada > * { position: relative; }
+
+.portada-texto { color: #fff; }
+.portada-texto h1 { font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.portada-texto .lema { color: var(--molina-dorado); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; }
+.portada-texto ul { list-style: none; padding: 0; }
+.portada-texto li { display: flex; gap: .6rem; align-items: center; margin-bottom: .55rem; }
+.portada-texto li::before {
+    content: "";
+    width: .55rem; height: .55rem; border-radius: 50%;
+    background: var(--molina-dorado);
+    flex: none;
+}
+
+.tarjeta-login { border: 0; border-radius: 1rem; box-shadow: 0 1rem 2rem rgba(0, 0, 0, .25); }
+
+.credito-foto {
+    position: absolute;
+    right: .75rem;
+    bottom: .5rem;
+    font-size: .7rem;
+    color: rgba(255, 255, 255, .85);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+}
+.credito-foto a { color: inherit; }
+
+/* Bus ilustrado con los colores de Molina */
+.bus-molina { width: 100%; max-width: 420px; height: auto; filter: drop-shadow(0 .6rem .8rem rgba(0, 0, 0, .35)); }
+
+/* ---------- Banner de la página de salidas ---------- */
+.banner-salidas {
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    padding: 2.2rem 2rem;
+    margin-bottom: 1.5rem;
+    color: #fff;
+    background: var(--molina-oscuro) var(--foto-pampa) center 60% / cover no-repeat;
+}
+.banner-salidas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(90, 18, 15, .93) 0%, rgba(140, 29, 24, .75) 55%, rgba(0, 0, 0, .1) 100%);
+}
+.banner-salidas > * { position: relative; }
+.banner-salidas .bus-molina { max-width: 280px; }
+
+.icono-bus { width: 34px; height: auto; margin-right: .5rem; vertical-align: middle; }
+.table thead.table-light th { background: #f8efe9; }
