@@ -6,7 +6,7 @@
 - [x] T03 `seg.usp_ObtenerMisDatos` y `seg.usp_ActualizarMisDatos` con `SESSION_CONTEXT`
 - [x] T04 Permisos: `rol_autenticacion` (registro) y `rol_web` (Mis datos)
 - [x] T05 Script de actualización `10_registro_clientes.sql` y regenerar `azure/instalar_azure.sql`
-- [ ] T06 Ejecutar `10_registro_clientes.sql` en Azure SQL
+- [x] T06 Ejecutar `10_registro_clientes.sql` en Azure SQL
 
 ## Lógica
 - [x] T07 `NuevoCliente`, `DatosCliente` e `IClienteRepositorio`
