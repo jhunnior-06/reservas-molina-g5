@@ -21,10 +21,10 @@
             </form>
         </div>
         <div class="col-md-5 text-md-end d-none d-md-block">
-            <img src="~/img/bus-molina.svg" class="bus-molina" alt="Bus de dos pisos de Molina" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Marcopolo_Paradiso_1800DD%2C_Busworld_Europe_2023%2C_Brussels_%28P1140329%29.jpg/960px-Marcopolo_Paradiso_1800DD%2C_Busworld_Europe_2023%2C_Brussels_%28P1140329%29.jpg" class="foto-bus" alt="Bus de dos pisos Marcopolo Paradiso 1800 DD" loading="lazy" />
         </div>
     </div>
-    <span class="credito-foto">Foto: Pampa de la Quinua, Rodrigo Alomía Díaz · CC BY-SA 4.0</span>
+    <span class="credito-foto">Fotos: Pampa de la Quinua, Rodrigo Alomía Díaz · bus Marcopolo Paradiso, Matti Blume · CC BY-SA 4.0</span>
 </section>
 
 @if (Model.Salidas.Count == 0)
@@ -51,7 +51,7 @@ else
                 {
                     <tr>
                         <td>#@s.SalidaId</td>
-                        <td><img src="~/img/bus-molina.svg" class="icono-bus" alt="" />@s.Ruta</td>
+                        <td>@s.Ruta</td>
                         <td>@HoraLima.Formatear(s.SaleUtc)</td>
                         <td class="text-center"><span class="badge text-bg-success">@s.Libres</span></td>
                         <td class="text-center"><span class="badge text-bg-warning">@s.Retenidos</span></td>
