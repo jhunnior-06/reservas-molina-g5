@@ -13,3 +13,16 @@ public sealed record ResultadoAutenticacion(bool Exitoso, string? Usuario, Perfi
     public static ResultadoAutenticacion Correcto(string usuario, Perfil perfil) => new(true, usuario, perfil, null);
     public static ResultadoAutenticacion Fallido(string mensaje) => new(false, null, null, mensaje);
 }
+
+/// <summary>Datos que escribe una persona al crear su cuenta de cliente en la página web.</summary>
+public sealed record NuevoCliente(string Usuario, string NombreCompleto, string Correo, string Clave, string ConfirmarClave);
+
+/// <summary>Datos personales que el cliente completa en "Mis datos".</summary>
+public sealed record DatosCliente(
+    string Usuario,
+    string NombreCompleto,
+    string Correo,
+    string? TipoDocumento,
+    string? NumeroDocumento,
+    string? Telefono,
+    DateOnly? FechaNacimiento);

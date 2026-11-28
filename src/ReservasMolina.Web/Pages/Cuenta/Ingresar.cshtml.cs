@@ -1,10 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ReservasMolina.Core.Servicios;
+using ReservasMolina.Web.Infraestructura;
 
 namespace ReservasMolina.Web.Pages.Cuenta;
 
@@ -37,14 +35,7 @@ public class IngresarModel : PageModel
             return Page();
         }
 
-        var claims = new[]
-        {
-            new Claim(ClaimTypes.Name, resultado.Usuario),
-            new Claim(ClaimTypes.Role, resultado.Perfil.Value.ToString())
-        };
-        var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identidad));
+        await Sesion.IniciarAsync(HttpContext, resultado.Usuario, resultado.Perfil.Value);
 
         return LocalRedirect(Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
     }

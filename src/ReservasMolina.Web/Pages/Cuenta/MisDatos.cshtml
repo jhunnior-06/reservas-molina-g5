@@ -1,0 +1,76 @@
+@page
+@model MisDatosModel
+@{
+    ViewData["Title"] = "Mis datos";
+}
+<section class="banner-salidas">
+    <h1 class="h2 fw-bold mb-1">Mis datos</h1>
+    <p class="mb-0 opacity-75">Cuenta <strong>@Model.Usuario</strong> · Completa tu información para agilizar tus reservas.</p>
+    <a class="credito-foto" href="https://commons.wikimedia.org/wiki/File:Pampa_de_la_Quinua.jpg" target="_blank" rel="noopener"
+       title="Foto: Pampa de la Quinua (Ayacucho), Rodrigo Alomía Díaz, CC BY-SA 4.0" aria-label="Crédito de la foto">i</a>
+</section>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                @if (Model.MensajeError is not null)
+                {
+                    <div class="alert alert-danger py-2" role="alert">@Model.MensajeError</div>
+                }
+
+                <form method="post" novalidate>
+                    <h2 class="h6 text-uppercase text-muted mb-3">Datos personales</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label asp-for="Formulario.NombreCompleto" class="form-label">Nombre completo *</label>
+                            <input asp-for="Formulario.NombreCompleto" class="form-control" autocomplete="name" />
+                            <span asp-validation-for="Formulario.NombreCompleto" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Formulario.FechaNacimiento" class="form-label">Fecha de nacimiento</label>
+                            <input asp-for="Formulario.FechaNacimiento" type="date" class="form-control" autocomplete="bday" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Formulario.TipoDocumento" class="form-label">Tipo de documento</label>
+                            <select asp-for="Formulario.TipoDocumento" class="form-select">
+                                <option value="">— Elegir —</option>
+                                <option value="DNI">DNI</option>
+                                <option value="CE">Carné de extranjería</option>
+                                <option value="PASAPORTE">Pasaporte</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="Formulario.NumeroDocumento" class="form-label">Número de documento</label>
+                            <input asp-for="Formulario.NumeroDocumento" class="form-control" inputmode="numeric" />
+                            <span asp-validation-for="Formulario.NumeroDocumento" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <h2 class="h6 text-uppercase text-muted mb-3">Contacto</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-7">
+                            <label asp-for="Formulario.Correo" class="form-label">Correo electrónico *</label>
+                            <input asp-for="Formulario.Correo" type="email" class="form-control" autocomplete="email" />
+                            <span asp-validation-for="Formulario.Correo" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="Formulario.Telefono" class="form-label">Celular</label>
+                            <input asp-for="Formulario.Telefono" type="tel" class="form-control" inputmode="numeric"
+                                   autocomplete="tel" placeholder="9XXXXXXXX" />
+                            <span asp-validation-for="Formulario.Telefono" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a asp-page="/Salidas/Index" class="btn btn-outline-secondary">Ver salidas</a>
+                        <button type="submit" class="btn btn-primary px-4">Guardar mis datos</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <p class="text-muted small mt-3">
+            Tus datos solo se usan para tus reservas. Nadie más puede verlos ni cambiarlos desde la web.
+        </p>
+    </div>
+</div>

@@ -1,4 +1,6 @@
+using System.Text.RegularExpressions;
 using ReservasMolina.Core.Abstracciones;
+using ReservasMolina.Core.Errores;
 using ReservasMolina.Core.Modelos;
 using ReservasMolina.Core.Seguridad;
 
@@ -51,4 +53,39 @@ public sealed class AutenticacionService
         await _credenciales.RegistrarAccesoAsync(credencial.Usuario, exitoso: true, ct);
         return ResultadoAutenticacion.Correcto(credencial.Usuario, credencial.Perfil);
     }
+
+    private static readonly Regex FormatoUsuario = new("^[a-z0-9._]{4,30}$", RegexOptions.Compiled);
+
+    /// <summary>
+    /// Crea una cuenta de cliente web. Valida los datos aquí (mensajes claros para la persona)
+    /// y la base vuelve a validar y garantiza que el usuario y el correo no se repitan.
+    /// Siempre crea perfil Web: desde la página nadie puede crearse una cuenta de personal.
+    /// </summary>
+    public async Task<ResultadoAutenticacion> RegistrarClienteAsync(NuevoCliente datos, CancellationToken ct = default)
+    {
+        var usuario = (datos.Usuario ?? string.Empty).Trim().ToLowerInvariant();
+        var nombre = (datos.NombreCompleto ?? string.Empty).Trim();
+        var correo = (datos.Correo ?? string.Empty).Trim().ToLowerInvariant();
+        var clave = datos.Clave ?? string.Empty;
+
+        if (!FormatoUsuario.IsMatch(usuario))
+            throw new ValidacionException("El usuario debe tener entre 4 y 30 caracteres: letras minúsculas, números, punto o guion bajo.");
+        if (nombre.Length is < 3 or > 100)
+            throw new ValidacionException("Escriba su nombre completo (entre 3 y 100 caracteres).");
+        if (correo.Length > 120 || !ClienteService.EsCorreoValido(correo))
+            throw new ValidacionException("Escriba un correo electrónico válido.");
+        if (!EsClaveSegura(clave))
+            throw new ValidacionException("La clave debe tener al menos 8 caracteres, con mayúsculas, minúsculas y números.");
+        if (clave != datos.ConfirmarClave)
+            throw new ValidacionException("Las claves no coinciden.");
+
+        await _credenciales.RegistrarClienteAsync(usuario, nombre, correo, HashClaves.Crear(clave), ct);
+        return ResultadoAutenticacion.Correcto(usuario, Perfil.Web);
+    }
+
+    public static bool EsClaveSegura(string clave) =>
+        clave.Length is >= 8 and <= 128
+        && clave.Any(char.IsUpper)
+        && clave.Any(char.IsLower)
+        && clave.Any(char.IsDigit);
 }

@@ -51,6 +51,17 @@ public interface ICredencialesRepositorio
     Task<Credencial?> ObtenerAsync(string usuario, CancellationToken ct);
 
     Task RegistrarAccesoAsync(string usuario, bool exitoso, CancellationToken ct);
+
+    /// <summary>Crea una cuenta con perfil Web. La clave llega como hash.</summary>
+    Task RegistrarClienteAsync(string usuario, string nombreCompleto, string correo, string claveHash, CancellationToken ct);
+}
+
+/// <summary>Datos de la cuenta del cliente que tiene la sesión abierta (nunca de otro).</summary>
+public interface IClienteRepositorio
+{
+    Task<DatosCliente?> ObtenerMisDatosAsync(CancellationToken ct);
+
+    Task ActualizarMisDatosAsync(DatosCliente datos, CancellationToken ct);
 }
 
 public interface ILaboratorioRepositorio

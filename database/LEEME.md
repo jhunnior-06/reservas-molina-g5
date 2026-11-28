@@ -66,3 +66,10 @@ Antes de usarlas, revise:
 - Los procedimientos bloquean los asientos con `UPDLOCK` y siempre en orden ascendente; ese orden fijo es lo que evita el deadlock.
 - Si ejecuta algún script con `sqlcmd`, use la opción `-I` (QUOTED_IDENTIFIER ON), necesaria por el índice filtrado.
 - Para la aplicación con autenticación de Windows, complete y quite los comentarios del bloque final de `03_seguridad.sql`.
+
+## Actualización: cuentas de cliente y "Mis datos"
+
+`10_registro_clientes.sql` agrega la creación de cuentas desde la web y la página **Mis datos**
+a una base que ya está instalada (local o Azure). Se puede ejecutar más de una vez. En Azure,
+conéctese a la base `IS382_Grupo5_Molina` (no a `master`) y pulse F5. Las instalaciones nuevas
+ya lo incluyen en los scripts 01, 02 y 03.

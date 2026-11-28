@@ -173,8 +173,18 @@ CREATE TABLE seg.UsuarioApp (
     Activo             bit           NOT NULL CONSTRAINT DF_UsuarioApp_Activo DEFAULT (1),
     IntentosFallidos   tinyint       NOT NULL CONSTRAINT DF_UsuarioApp_Intentos DEFAULT (0),
     BloqueadoHastaUtc  datetime2(3)  NULL,
-    UltimoAccesoUtc    datetime2(3)  NULL
+    UltimoAccesoUtc    datetime2(3)  NULL,
+    NombreCompleto     nvarchar(100) NULL,           -- datos de las cuentas creadas desde la web
+    Correo             nvarchar(120) NULL,
+    TipoDocumento      varchar(10)   NULL CONSTRAINT CK_UsuarioApp_TipoDoc
+                       CHECK (TipoDocumento IN ('DNI', 'CE', 'PASAPORTE')),
+    NumeroDocumento    varchar(12)   NULL,
+    Telefono           varchar(15)   NULL,
+    FechaNacimiento    date          NULL,
+    CreadoUtc          datetime2(3)  NOT NULL CONSTRAINT DF_UsuarioApp_Creado DEFAULT (SYSUTCDATETIME())
 );
+-- Un correo solo puede pertenecer a una cuenta (las cuentas de personal no tienen correo).
+CREATE UNIQUE INDEX UX_UsuarioApp_Correo ON seg.UsuarioApp (Correo) WHERE Correo IS NOT NULL;
 
 -- Claves de ASP.NET Core Data Protection (cifran las cookies de sesión).
 -- Se guardan en la base para que todas las instancias de la web compartan

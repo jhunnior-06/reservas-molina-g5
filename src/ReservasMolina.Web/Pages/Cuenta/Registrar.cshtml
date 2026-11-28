@@ -1,0 +1,69 @@
+@page
+@model RegistrarModel
+@{
+    ViewData["Title"] = "Crear cuenta";
+}
+<section class="portada d-flex align-items-center p-4 p-lg-5">
+    <div class="row w-100 g-4 align-items-center">
+        <div class="col-lg-6 portada-texto">
+            <p class="lema mb-2">Expreso Molina · Huamanga</p>
+            <h1 class="display-6 mb-3">Crea tu cuenta y reserva en minutos</h1>
+            <ul class="mb-0">
+                <li>Elige tu asiento en el mapa del bus</li>
+                <li>Consulta y gestiona tus reservas</li>
+                <li>Guarda tus datos para no escribirlos cada vez</li>
+            </ul>
+        </div>
+        <div class="col-lg-6">
+            <div class="card tarjeta-login">
+                <div class="card-body p-4">
+                    <h2 class="h4 mb-1">Crear cuenta</h2>
+                    <p class="text-muted small mb-4">Los campos marcados con * son obligatorios.</p>
+
+                    @if (Model.MensajeError is not null)
+                    {
+                        <div class="alert alert-danger py-2" role="alert">@Model.MensajeError</div>
+                    }
+
+                    <form method="post" novalidate>
+                        <div class="mb-3">
+                            <label asp-for="Formulario.NombreCompleto" class="form-label">Nombre completo *</label>
+                            <input asp-for="Formulario.NombreCompleto" class="form-control" autocomplete="name" autofocus />
+                            <span asp-validation-for="Formulario.NombreCompleto" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Formulario.Correo" class="form-label">Correo electrónico *</label>
+                            <input asp-for="Formulario.Correo" type="email" class="form-control" autocomplete="email" />
+                            <span asp-validation-for="Formulario.Correo" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Formulario.Usuario" class="form-label">Usuario *</label>
+                            <input asp-for="Formulario.Usuario" class="form-control" autocomplete="username" />
+                            <div class="form-text">Entre 4 y 30 caracteres: letras, números, punto o guion bajo.</div>
+                            <span asp-validation-for="Formulario.Usuario" class="text-danger small"></span>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <label asp-for="Formulario.Clave" class="form-label">Clave *</label>
+                                <input asp-for="Formulario.Clave" class="form-control" autocomplete="new-password" />
+                                <span asp-validation-for="Formulario.Clave" class="text-danger small"></span>
+                            </div>
+                            <div class="col-sm-6">
+                                <label asp-for="Formulario.ConfirmarClave" class="form-label">Repetir clave *</label>
+                                <input asp-for="Formulario.ConfirmarClave" class="form-control" autocomplete="new-password" />
+                                <span asp-validation-for="Formulario.ConfirmarClave" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12 form-text mt-1">Mínimo 8 caracteres, con mayúsculas, minúsculas y números.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">Crear cuenta</button>
+                    </form>
+                    <p class="text-center mt-3 mb-0">
+                        ¿Ya tienes cuenta? <a asp-page="./Ingresar" class="fw-semibold">Ingresar</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a class="credito-foto" href="https://commons.wikimedia.org/wiki/File:Pampa_de_la_Quinua.jpg" target="_blank" rel="noopener"
+       title="Foto: Pampa de la Quinua (Ayacucho), Rodrigo Alomía Díaz, CC BY-SA 4.0" aria-label="Crédito de la foto">i</a>
+</section>

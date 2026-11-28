@@ -11,7 +11,7 @@ Sistema de reservas de asientos con control de concurrencia en SQL Server. Proye
 | Perfil | Qué puede hacer |
 |---|---|
 | Boletería | Ver salidas y el mapa de asientos, retener 1 o 2 asientos, confirmar o cancelar, ver todas las reservas y administrar los pasajeros (CRUD) |
-| Cliente web | Ver salidas y el mapa, retener, confirmar o cancelar **solo sus** reservas |
+| Cliente web | **Crear su cuenta**, completar **Mis datos** (documento, celular, fecha de nacimiento), ver salidas y el mapa, retener, confirmar o cancelar **solo sus** reservas |
 | Supervisión | Ver el reporte de ocupación, la auditoría (exportable a CSV) y el laboratorio de concurrencia |
 
 **Laboratorio de concurrencia:** dos conexiones simultáneas a SQL Server que reproducen tres escenarios: el mismo asiento pedido por dos personas, READ UNCOMMITTED frente a READ COMMITTED, y un deadlock con orden inverso frente a su mitigación con orden fijo.
@@ -33,7 +33,8 @@ reservas-molina-g5/
 │   └── ReservasMolina.Data/   Capa de acceso a datos: ADO.NET, conexión por perfil, SESSION_CONTEXT
 ├── tests/
 │   └── ReservasMolina.Tests/  Pruebas unitarias (xUnit)
-├── database/                  Scripts SQL 01–09, pruebas P-02…P-10, tareas programadas, instalación en Azure
+├── database/                  Scripts SQL 01–10, pruebas P-02…P-10, tareas programadas, instalación en Azure
+├── specs/                     Especificaciones (Spec-Driven Development): spec, plan y tareas por funcionalidad
 ├── docs/
 │   ├── arquitectura.md        Diagramas de arquitectura, despliegue y secuencia; seguridad y justificación
 │   └── manual-tecnico.md      Instalación, configuración, despliegue y solución de problemas
@@ -43,7 +44,7 @@ reservas-molina-g5/
 
 ## Inicio rápido (local)
 
-1. Cree la base en SQL Server Express con los scripts `database/01`, `02`, `03`, `04` y `09` (vea `database/LEEME.md`).
+1. Cree la base en SQL Server Express con los scripts `database/01`, `02`, `03`, `04` y `09` (o ejecute `10` sobre una base ya instalada) (vea `database/LEEME.md`).
 2. Configure las seis cadenas de conexión con `dotnet user-secrets` (vea `docs/manual-tecnico.md`, sección 3).
 3. Ejecute:
 
@@ -54,6 +55,14 @@ dotnet run --project src/ReservasMolina.Web
 ```
 
 4. Abra `http://localhost:5080` e ingrese con `boleteria1`, `cliente1`, `cliente2` o `supervisor1`. La clave de demostración es `Molina#2026`; cámbiela antes de publicar.
+
+## Forma de trabajo: Spec-Driven Development
+
+Cada funcionalidad se define antes de programarla, en `specs/<funcionalidad>/`:
+
+1. `spec.md`: qué se construye y por qué (historias de usuario y criterios de aceptación).
+2. `plan.md`: cómo se construye (decisiones técnicas en la base, la lógica y la web).
+3. `tasks.md`: lista ordenada de tareas; el código se escribe siguiendo esa lista.
 
 ## Despliegue
 

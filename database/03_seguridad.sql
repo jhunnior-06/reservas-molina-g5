@@ -53,6 +53,9 @@ GRANT SELECT  ON aud.v_EventosReserva         TO rol_supervision;
 -- Aplicación web: lectura de credenciales (solo hash) y registro de accesos
 GRANT EXECUTE ON seg.usp_ObtenerCredencial    TO rol_autenticacion;
 GRANT EXECUTE ON seg.usp_RegistrarAcceso      TO rol_autenticacion;
+GRANT EXECUTE ON seg.usp_RegistrarCliente     TO rol_autenticacion;
+GRANT EXECUTE ON seg.usp_ObtenerMisDatos      TO rol_web;
+GRANT EXECUTE ON seg.usp_ActualizarMisDatos   TO rol_web;
 GRANT EXECUTE ON seg.usp_ListarClavesProteccion TO rol_autenticacion;
 GRANT EXECUTE ON seg.usp_GuardarClaveProteccion TO rol_autenticacion;
 

@@ -40,6 +40,7 @@ builder.Services.AddScoped<IReservasRepositorio, ReservasRepositorio>();
 builder.Services.AddScoped<IPasajerosRepositorio, PasajerosRepositorio>();
 builder.Services.AddScoped<ISupervisionRepositorio, SupervisionRepositorio>();
 builder.Services.AddScoped<ICredencialesRepositorio, CredencialesRepositorio>();
+builder.Services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
 builder.Services.AddScoped<ILaboratorioRepositorio, LaboratorioRepositorio>();
 
 // ---------- Capa de negocio
@@ -49,6 +50,7 @@ builder.Services.AddScoped<ReservaService>();
 builder.Services.AddScoped<PasajeroService>();
 builder.Services.AddScoped<SupervisionService>();
 builder.Services.AddScoped<AutenticacionService>();
+builder.Services.AddScoped<ClienteService>();
 builder.Services.AddScoped<LaboratorioService>();
 
 // ---------- Seguridad
@@ -79,12 +81,14 @@ builder.Services
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(Politicas.Venta, p => p.RequireRole(nameof(Perfil.Boleteria), nameof(Perfil.Web)))
     .AddPolicy(Politicas.Boleteria, p => p.RequireRole(nameof(Perfil.Boleteria)))
-    .AddPolicy(Politicas.Supervision, p => p.RequireRole(nameof(Perfil.Supervision)));
+    .AddPolicy(Politicas.Supervision, p => p.RequireRole(nameof(Perfil.Supervision)))
+    .AddPolicy(Politicas.Cliente, p => p.RequireRole(nameof(Perfil.Web)));
 
 builder.Services.AddRazorPages(o =>
 {
     o.Conventions.AuthorizeFolder("/");
     o.Conventions.AllowAnonymousToFolder("/Cuenta");
+    o.Conventions.AuthorizePage("/Cuenta/MisDatos", Politicas.Cliente);
     o.Conventions.AllowAnonymousToPage("/Error");
     o.Conventions.AuthorizeFolder("/Salidas", Politicas.Venta);
     o.Conventions.AuthorizeFolder("/Reservas", Politicas.Venta);
