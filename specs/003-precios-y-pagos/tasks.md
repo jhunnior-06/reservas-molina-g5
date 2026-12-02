@@ -7,7 +7,7 @@
 - [x] T04 Expiración de separaciones vencidas; vistas, listados y trigger
 - [x] T05 Permisos y parámetros `PORCENTAJE_ADELANTO` y `HORAS_LIMITE_SALDO`
 - [x] T06 Script `11_precios_y_pagos.sql` y regenerar `azure/instalar_azure.sql`
-- [ ] T07 Ejecutar `11_precios_y_pagos.sql` en Azure SQL
+- [x] T07 Ejecutar `11_precios_y_pagos.sql` en Azure SQL
 
 ## Lógica
 - [x] T08 Modelos, repositorios y `ReservaService` (pagar y cobrar saldo)
