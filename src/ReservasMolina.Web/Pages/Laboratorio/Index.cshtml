@@ -5,9 +5,8 @@
 }
 <h1 class="h3">Laboratorio de concurrencia</h1>
 <p class="text-muted">
-    Cada escenario abre <strong>dos conexiones
-    independientes</strong> a SQL Server (dos SPID) y las ejecuta al mismo tiempo sobre la salida reservada para el laboratorio
-    (asientos @LaboratorioService.AsientoA y @LaboratorioService.AsientoB). Cada escenario tarda unos segundos.
+    Cada prueba abre dos conexiones a la base de datos al mismo tiempo sobre los asientos @LaboratorioService.AsientoA y
+    @LaboratorioService.AsientoB de una salida de práctica. No afecta a las reservas reales.
 </p>
 
 <div class="row g-3 mb-4">
@@ -41,7 +40,7 @@
     </div>
 </div>
 
-<div id="ejecutando" class="alert alert-info" hidden>Ejecutando el escenario en SQL Server… espere unos segundos.</div>
+<div id="ejecutando" class="alert alert-info" hidden>Ejecutando… espere unos segundos.</div>
 
 @if (Model.Resultado is { } r)
 {
@@ -52,7 +51,7 @@
             <div class="table-responsive">
                 <table class="table table-sm align-middle">
                     <thead class="table-light">
-                        <tr><th>Sesión</th><th>SPID</th><th>Operación</th><th>Resultado</th><th>Error</th><th class="text-end">Duración</th></tr>
+                        <tr><th>Sesión</th><th>Conexión</th><th>Operación</th><th>Resultado</th><th>Error</th><th class="text-end">Duración</th></tr>
                     </thead>
                     <tbody>
                         @foreach (var s in r.Sesiones)
@@ -83,13 +82,9 @@
     </div>
 }
 
-<form method="post" asp-page-handler="Reiniciar" class="mb-2">
-    <button class="btn btn-outline-secondary btn-sm">Reiniciar asientos del laboratorio</button>
+<form method="post" asp-page-handler="Reiniciar">
+    <button class="btn btn-outline-secondary btn-sm">Liberar los asientos de práctica</button>
 </form>
-<p class="small text-muted">
-    Para ver el gráfico del deadlock (xml_deadlock_report) y las esperas en detalle, use el script
-    <code>database/pruebas/diagnostico_bloqueos.sql</code> en SSMS.
-</p>
 
 @section Scripts {
     <script>

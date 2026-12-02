@@ -6,12 +6,9 @@
     ViewData["Title"] = esWeb ? "Mis reservas" : "Reservas";
 }
 <h1 class="h3">@ViewData["Title"]</h1>
-<p class="text-muted mb-2">
-    @(esWeb ? "Sus reservas" : "Reservas de todos los canales"). Una retención vence a los pocos minutos si no se paga.
-    Puede pagar el total o separar el asiento con un adelanto y pagar el saldo en boletería hasta 2 horas antes de la salida.
-</p>
-<p class="small text-muted">
-    Pago simulado: no se cobra dinero real ni se piden datos de tarjeta.
+<p class="text-muted">
+    @(esWeb ? "Pague el total o separe su asiento con un adelanto y pague el saldo en boletería hasta 2 horas antes de la salida."
+            : "Reservas de todos los canales. Cobre aquí el saldo de las reservas separadas.")
 </p>
 
 @if (Model.Reservas.Count == 0)
