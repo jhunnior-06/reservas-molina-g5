@@ -35,6 +35,9 @@ internal static class Ejecutor
 
     public static int Entero(this SqlDataReader r, string columna) => Convert.ToInt32(r[columna]);
 
+    public static decimal Monto(this SqlDataReader r, string columna) =>
+        r[columna] is DBNull ? 0m : Convert.ToDecimal(r[columna]);
+
     public static int? EnteroONulo(this SqlDataReader r, string columna) =>
         r.IsDBNull(r.GetOrdinal(columna)) ? null : Convert.ToInt32(r[columna]);
 

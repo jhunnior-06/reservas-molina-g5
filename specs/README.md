@@ -8,6 +8,7 @@ fuente de verdad; el código se revisa contra ella.
 |---|---|---|
 | `001-reservas-asientos` | Reserva de asientos con control de concurrencia, perfiles y laboratorio | Implementada |
 | `002-cuentas-de-cliente` | Crear cuenta, iniciar sesión con ella y completar "Mis datos" | Implementada |
+| `003-precios-y-pagos` | Precio del pasaje, pago total o separación con adelanto y cobro del saldo | Implementada |
 
 Cada carpeta tiene tres archivos:
 

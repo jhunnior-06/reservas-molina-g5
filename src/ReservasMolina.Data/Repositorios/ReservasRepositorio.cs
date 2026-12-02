@@ -36,8 +36,28 @@ public sealed class ReservasRepositorio : IReservasRepositorio
                 DateTime.SpecifyKind(Convert.ToDateTime(vence.Value), DateTimeKind.Utc));
         });
 
-    public Task ConfirmarAsync(long reservaId, CancellationToken ct) =>
-        EjecutarConReservaAsync("venta.usp_ConfirmarReserva", reservaId, ct);
+    public Task ConfirmarAsync(long reservaId, ModalidadPago modalidad, CancellationToken ct) =>
+        Protegido.EjecutarAsync(async () =>
+        {
+            await using var cn = await _fabrica.AbrirDelPerfilAsync(ct);
+            await using var cmd = Ejecutor.Procedimiento(cn, "venta.usp_ConfirmarReserva");
+            cmd.Agregar("@ReservaId", SqlDbType.BigInt, reservaId);
+            cmd.Agregar("@Modalidad", SqlDbType.VarChar, modalidad == ModalidadPago.Adelanto ? "ADELANTO" : "TOTAL", 10);
+            await cmd.ExecuteNonQueryAsync(ct);
+        });
+
+    public Task<decimal> PagarSaldoAsync(long reservaId, CancellationToken ct) =>
+        Protegido.EjecutarAsync(async () =>
+        {
+            await using var cn = await _fabrica.AbrirDelPerfilAsync(ct);
+            await using var cmd = Ejecutor.Procedimiento(cn, "venta.usp_PagarSaldo");
+            cmd.Agregar("@ReservaId", SqlDbType.BigInt, reservaId);
+            var saldo = cmd.Salida("@Saldo", SqlDbType.Decimal);
+            saldo.Precision = 9;
+            saldo.Scale = 2;
+            await cmd.ExecuteNonQueryAsync(ct);
+            return saldo.Value is DBNull or null ? 0m : Convert.ToDecimal(saldo.Value);
+        });
 
     public Task CancelarAsync(long reservaId, CancellationToken ct) =>
         EjecutarConReservaAsync("venta.usp_CancelarReserva", reservaId, ct);
@@ -57,7 +77,8 @@ public sealed class ReservasRepositorio : IReservasRepositorio
                     Convert.ToInt64(r["ReservaId"]), r.Entero("SalidaId"), r.Texto("Ruta"), r.FechaUtc("SaleUtc"),
                     r.Texto("Canal"), r.Texto("Estado"), r.Texto("CreadaPor"), r.FechaUtc("CreadaUtc"),
                     r.FechaUtc("VenceUtc"), r.FechaUtcONula("ConfirmadaUtc"), r.Entero("SegundosRestantes"),
-                    r.Texto("Asientos")));
+                    r.Texto("Asientos"), r.Monto("MontoTotal"), r.Monto("MontoPagado"), r.Monto("Saldo"),
+                    r.Monto("MontoAdelanto"), Convert.ToBoolean(r["AdmiteAdelanto"])));
             }
             return lista;
         });

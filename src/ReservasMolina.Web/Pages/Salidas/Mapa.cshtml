@@ -8,7 +8,8 @@
     <a asp-page="./Index" class="small">&larr; Volver a las salidas</a>
     <h1 class="h3 mt-2 mb-0">@mapa.Salida.Ruta · @HoraLima.Formatear(mapa.Salida.SaleUtc)</h1>
     <p class="text-muted mb-0">
-        Salida #@mapa.Salida.SalidaId · @mapa.Salida.Libres libres · @mapa.Salida.Retenidos retenidos · @mapa.Salida.Confirmados confirmados
+        Salida #@mapa.Salida.SalidaId · @mapa.Salida.Libres libres · @mapa.Salida.Retenidos retenidos ·
+        @mapa.Salida.Separados separados · @mapa.Salida.Confirmados vendidos
     </p>
 </div>
 
@@ -24,27 +25,43 @@
                 <span><span class="leyenda asiento-libre"></span> Libre</span>
                 <span><span class="leyenda asiento-seleccionado"></span> Seleccionado</span>
                 <span><span class="leyenda asiento-retenido"></span> Retenido</span>
-                <span><span class="leyenda asiento-confirmado"></span> Confirmado</span>
+                <span><span class="leyenda asiento-separado"></span> Separado</span>
+                <span><span class="leyenda asiento-confirmado"></span> Vendido</span>
             </div>
             @foreach (var piso in mapa.Asientos.GroupBy(a => a.Piso).OrderBy(g => g.Key))
             {
                 <div class="card mb-3">
-                    <div class="card-header py-2">Piso @piso.Key</div>
+                    <div class="card-header py-2 d-flex justify-content-between">
+                        <span>Piso @piso.Key</span>
+                        <span class="text-muted small">@Moneda.Soles(piso.First().Precio) por asiento</span>
+                    </div>
                     <div class="card-body">
                         <div class="mapa-asientos">
                             @foreach (var a in piso)
                             {
                                 var libre = a.Estado == EstadoAsiento.Libre;
                                 var estado = a.Estado.ToString().ToLowerInvariant();
-                                var titulo = libre ? $"Asiento {a.Numero} · {a.Tipo} · libre"
+                                var rotulo = a.Estado switch
+                                {
+                                    EstadoAsiento.Libre => "Libre",
+                                    EstadoAsiento.Retenido => "Retenido",
+                                    EstadoAsiento.Separado => "Separado",
+                                    _ => "Vendido"
+                                };
+                                var titulo = libre ? $"Asiento {a.Numero} · {a.Tipo} · {Moneda.Soles(a.Precio)} · libre"
                                     : a.Estado == EstadoAsiento.Retenido && a.VenceUtc is not null
                                         ? $"Asiento {a.Numero} · retenido hasta {HoraLima.DesdeUtc(a.VenceUtc.Value):HH:mm}"
-                                        : $"Asiento {a.Numero} · {estado}";
+                                        : $"Asiento {a.Numero} · {rotulo.ToLowerInvariant()}";
                                 <label class="asiento asiento-@estado" title="@titulo">
                                     <input type="checkbox" name="Asientos" value="@a.Numero" class="sel-asiento"
+                                           data-precio="@a.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)"
                                            disabled="@(!libre)" aria-label="@titulo" />
                                     <span>@a.Numero</span>
-                                    <small>@(libre ? "Libre" : estado == "retenido" ? "Retenido" : "Vendido")</small>
+                                    <small>@rotulo</small>
+                                    @if (libre)
+                                    {
+                                        <small class="precio">@Moneda.Soles(a.Precio)</small>
+                                    }
                                 </label>
                             }
                         </div>
@@ -58,10 +75,12 @@
                 <div class="card-body">
                     <h2 class="h5">Su reserva</h2>
                     <p class="small text-muted">
-                        Elija hasta @ReservaService.MaximoAsientos asientos. Se retendrán por unos minutos;
-                        luego confírmelos en "@(User.IsInRole(nameof(Perfil.Web)) ? "Mis reservas" : "Reservas")".
+                        Elija hasta @ReservaService.MaximoAsientos asientos. Se retendrán por unos minutos; luego, en
+                        "@(User.IsInRole(nameof(Perfil.Web)) ? "Mis reservas" : "Reservas")", podrá pagar el total o separarlos
+                        con un adelanto y pagar el saldo en boletería.
                     </p>
-                    <p class="mb-2">Asientos: <strong id="resumen-asientos">ninguno</strong></p>
+                    <p class="mb-1">Asientos: <strong id="resumen-asientos">ninguno</strong></p>
+                    <p class="mb-3">Total: <strong id="resumen-total">S/ 0.00</strong></p>
 
                     <div class="mb-3">
                         <label asp-for="Pasajero1" class="form-label">Pasajero del asiento de menor número</label>

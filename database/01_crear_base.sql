@@ -103,6 +103,11 @@ CREATE TABLE venta.Salida (
     SaleUtc   datetime2(3) NOT NULL,
     Estado    varchar(12)  NOT NULL CONSTRAINT DF_Salida_Estado DEFAULT ('ABIERTA')
               CONSTRAINT CK_Salida_Estado CHECK (Estado IN ('ABIERTA', 'CERRADA', 'CANCELADA')),
+    -- precio del pasaje en soles según el piso del asiento
+    PrecioPiso1  decimal(8, 2) NOT NULL CONSTRAINT DF_Salida_PrecioPiso1 DEFAULT (90.00)
+                 CONSTRAINT CK_Salida_PrecioPiso1 CHECK (PrecioPiso1 > 0),
+    PrecioPiso2  decimal(8, 2) NOT NULL CONSTRAINT DF_Salida_PrecioPiso2 DEFAULT (70.00)
+                 CONSTRAINT CK_Salida_PrecioPiso2 CHECK (PrecioPiso2 > 0),
     CONSTRAINT UQ_Salida_BusHora UNIQUE (BusId, SaleUtc)
 );
 
@@ -118,16 +123,22 @@ CREATE TABLE venta.Reserva (
     SalidaId       int NOT NULL CONSTRAINT FK_Reserva_Salida REFERENCES venta.Salida (SalidaId),
     SolicitanteId  int NOT NULL CONSTRAINT FK_Reserva_Solicitante REFERENCES cat.Pasajero (PasajeroId),
     Canal          varchar(12) NOT NULL CONSTRAINT CK_Reserva_Canal  CHECK (Canal  IN ('BOLETERIA', 'WEB')),
-    Estado         varchar(12) NOT NULL CONSTRAINT CK_Reserva_Estado CHECK (Estado IN ('RETENIDA', 'CONFIRMADA', 'CANCELADA', 'EXPIRADA')),
+    -- SEPARADA = asiento asegurado con un adelanto; el saldo se paga en boletería
+    Estado         varchar(12) NOT NULL CONSTRAINT CK_Reserva_Estado
+                   CHECK (Estado IN ('RETENIDA', 'SEPARADA', 'CONFIRMADA', 'CANCELADA', 'EXPIRADA')),
     CreadaPor      sysname      NOT NULL,
     CreadaUtc      datetime2(3) NOT NULL CONSTRAINT DF_Reserva_CreadaUtc DEFAULT (SYSUTCDATETIME()),
+    -- RETENIDA: fin de la retención. SEPARADA: hora límite para pagar el saldo.
     VenceUtc       datetime2(3) NOT NULL,
     ConfirmadaUtc  datetime2(3) NULL,
+    MontoTotal     decimal(9, 2) NOT NULL CONSTRAINT DF_Reserva_MontoTotal  DEFAULT (0),
+    MontoPagado    decimal(9, 2) NOT NULL CONSTRAINT DF_Reserva_MontoPagado DEFAULT (0),
     CONSTRAINT CK_Reserva_Vencimiento  CHECK (VenceUtc > CreadaUtc),
     CONSTRAINT CK_Reserva_Confirmacion CHECK (
            (Estado = 'CONFIRMADA' AND ConfirmadaUtc IS NOT NULL)
-        OR (Estado IN ('RETENIDA', 'EXPIRADA') AND ConfirmadaUtc IS NULL)
+        OR (Estado IN ('RETENIDA', 'SEPARADA', 'EXPIRADA') AND ConfirmadaUtc IS NULL)
         OR  Estado = 'CANCELADA'),
+    CONSTRAINT CK_Reserva_Montos CHECK (MontoTotal >= 0 AND MontoPagado >= 0 AND MontoPagado <= MontoTotal),
     -- permite que el detalle referencie la pareja (reserva, salida)
     CONSTRAINT UQ_Reserva_ReservaSalida UNIQUE (ReservaId, SalidaId)
 );
@@ -146,6 +157,17 @@ CREATE TABLE venta.DetalleReserva (
     CONSTRAINT FK_Detalle_AsientoSalida FOREIGN KEY (SalidaId, NumeroAsiento)
         REFERENCES venta.AsientoSalida (SalidaId, NumeroAsiento),
     CONSTRAINT UQ_Detalle_ReservaAsiento UNIQUE (ReservaId, NumeroAsiento)
+);
+
+-- Pagos de cada reserva (simulados: no se guardan datos de tarjetas)
+CREATE TABLE venta.Pago (
+    PagoId         bigint IDENTITY(1,1) NOT NULL CONSTRAINT PK_Pago PRIMARY KEY,
+    ReservaId      bigint        NOT NULL CONSTRAINT FK_Pago_Reserva REFERENCES venta.Reserva (ReservaId),
+    Tipo           varchar(10)   NOT NULL CONSTRAINT CK_Pago_Tipo  CHECK (Tipo  IN ('TOTAL', 'ADELANTO', 'SALDO')),
+    Monto          decimal(9, 2) NOT NULL CONSTRAINT CK_Pago_Monto CHECK (Monto > 0),
+    Canal          varchar(12)   NOT NULL CONSTRAINT CK_Pago_Canal CHECK (Canal IN ('BOLETERIA', 'WEB')),
+    RegistradoPor  sysname       NOT NULL,
+    FechaUtc       datetime2(3)  NOT NULL CONSTRAINT DF_Pago_Fecha DEFAULT (SYSUTCDATETIME())
 );
 
 /* ---------------------------------------------------------------------
@@ -217,6 +239,10 @@ CREATE NONCLUSTERED INDEX IX_Reserva_Estado_Vence
 CREATE NONCLUSTERED INDEX IX_EventoReserva_Reserva_Fecha
     ON aud.EventoReserva (ReservaId, FechaUtc);
 
+-- Pagos de una reserva
+CREATE NONCLUSTERED INDEX IX_Pago_Reserva
+    ON venta.Pago (ReservaId);
+
 -- Apoyo a la clave foránea hacia Pasajero
 CREATE NONCLUSTERED INDEX IX_DetalleReserva_Pasajero
     ON venta.DetalleReserva (PasajeroId);
@@ -226,7 +252,9 @@ GO
    Parámetros configurables
    --------------------------------------------------------------------- */
 INSERT cat.Parametro (Clave, ValorEntero, Descripcion)
-VALUES ('MINUTOS_RETENCION', 10, N'Minutos que dura una retención antes de vencer (valor de prueba).');
+VALUES ('MINUTOS_RETENCION',   10, N'Minutos que dura una retención antes de vencer (valor de prueba).'),
+       ('PORCENTAJE_ADELANTO', 30, N'Porcentaje del total que se paga al separar un asiento con adelanto.'),
+       ('HORAS_LIMITE_SALDO',   2, N'Horas antes de la salida hasta las que se puede pagar el saldo en boletería.');
 GO
 
 PRINT N'Script 01 completado: base IS382_Grupo5_Molina creada.';

@@ -53,10 +53,13 @@ DECLARE @RutaId int = (SELECT r.RutaId FROM cat.Ruta r
         @Sale   datetime2(3) = DATEADD(HOUR, 26, CAST(DATEADD(DAY, 7, CAST(SYSUTCDATETIME() AS date)) AS datetime2(3))),
         @SalidaDemo int, @OtraSalida int;
 
-EXEC venta.usp_ProgramarSalida @RutaId = @RutaId, @BusId = @Bus03, @SaleUtc = @Sale, @SalidaId = @SalidaDemo OUTPUT;
+-- Precios de prueba en soles: piso 1 (cama 180) S/ 90 y piso 2 (cama) S/ 70
+EXEC venta.usp_ProgramarSalida @RutaId = @RutaId, @BusId = @Bus03, @SaleUtc = @Sale, @SalidaId = @SalidaDemo OUTPUT,
+     @PrecioPiso1 = 90.00, @PrecioPiso2 = 70.00;
 
 -- Segunda salida a la misma hora con otro bus: el asiento 12 de esta salida es un cupo distinto
-EXEC venta.usp_ProgramarSalida @RutaId = @RutaId, @BusId = @Bus07, @SaleUtc = @Sale, @SalidaId = @OtraSalida OUTPUT;
+EXEC venta.usp_ProgramarSalida @RutaId = @RutaId, @BusId = @Bus07, @SaleUtc = @Sale, @SalidaId = @OtraSalida OUTPUT,
+     @PrecioPiso1 = 90.00, @PrecioPiso2 = 70.00;
 
 -- La salida del bus B-07 se reserva para la página "Laboratorio de concurrencia"
 INSERT cat.Parametro (Clave, ValorEntero, Descripcion)

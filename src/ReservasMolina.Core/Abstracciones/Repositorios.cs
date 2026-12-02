@@ -15,7 +15,11 @@ public interface IReservasRepositorio
 {
     Task<ReservaCreada> CrearAsync(SolicitudReserva solicitud, CancellationToken ct);
 
-    Task ConfirmarAsync(long reservaId, CancellationToken ct);
+    /// <summary>Paga una retención vigente: total (confirma) o adelanto (separa).</summary>
+    Task ConfirmarAsync(long reservaId, ModalidadPago modalidad, CancellationToken ct);
+
+    /// <summary>Cobra en boletería el saldo de una reserva separada. Devuelve el monto cobrado.</summary>
+    Task<decimal> PagarSaldoAsync(long reservaId, CancellationToken ct);
 
     Task CancelarAsync(long reservaId, CancellationToken ct);
 

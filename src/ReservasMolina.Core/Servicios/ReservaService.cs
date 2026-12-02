@@ -32,8 +32,13 @@ public sealed class ReservaService
         return await _reintento.EjecutarAsync(c => _reservas.CrearAsync(solicitud, c), ct);
     }
 
-    public Task ConfirmarAsync(long reservaId, CancellationToken ct = default) =>
-        _reintento.EjecutarAsync(c => _reservas.ConfirmarAsync(reservaId, c), ct);
+    /// <summary>Paga una retención (pago simulado). La base calcula los montos; la web nunca los envía.</summary>
+    public Task PagarAsync(long reservaId, ModalidadPago modalidad, CancellationToken ct = default) =>
+        _reintento.EjecutarAsync(c => _reservas.ConfirmarAsync(reservaId, modalidad, c), ct);
+
+    /// <summary>Cobra el saldo de una reserva separada (solo boletería).</summary>
+    public Task<decimal> CobrarSaldoAsync(long reservaId, CancellationToken ct = default) =>
+        _reintento.EjecutarAsync(c => _reservas.PagarSaldoAsync(reservaId, c), ct);
 
     public Task CancelarAsync(long reservaId, CancellationToken ct = default) =>
         _reintento.EjecutarAsync(c => _reservas.CancelarAsync(reservaId, c), ct);

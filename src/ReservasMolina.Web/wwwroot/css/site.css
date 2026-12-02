@@ -34,7 +34,9 @@ a { color: var(--molina); }
 .asiento-libre { background: #e8f5e9; border-color: #66bb6a; }
 .asiento-libre:hover { background: #c8e6c9; }
 .asiento-retenido { background: #fff3cd; border-color: #ffb300; cursor: not-allowed; }
+.asiento-separado { background: #e3f2fd; border-color: #42a5f5; color: #1565c0; cursor: not-allowed; }
 .asiento-confirmado { background: #e9ecef; border-color: #adb5bd; color: #6c757d; cursor: not-allowed; }
+.asiento .precio { font-size: .66rem; opacity: .85; }
 .asiento:has(input:checked), .asiento-seleccionado { background: var(--molina); border-color: var(--molina); color: #fff; }
 .asiento:has(input:focus-visible) { outline: 3px solid #0d6efd; outline-offset: 2px; }
 

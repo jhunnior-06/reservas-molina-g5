@@ -29,6 +29,7 @@ GRANT SELECT  ON venta.v_DisponibilidadSalida TO rol_boleteria;
 GRANT SELECT  ON venta.fn_TiempoRestante      TO rol_boleteria;
 GRANT EXECUTE ON venta.usp_CrearReserva       TO rol_boleteria;
 GRANT EXECUTE ON venta.usp_ConfirmarReserva   TO rol_boleteria;
+GRANT EXECUTE ON venta.usp_PagarSaldo         TO rol_boleteria;   -- solo boletería cobra saldos
 GRANT EXECUTE ON venta.usp_CancelarReserva    TO rol_boleteria;
 GRANT EXECUTE ON venta.usp_ConsultarReserva   TO rol_boleteria;
 GRANT EXECUTE ON venta.usp_GestionarPasajero  TO rol_boleteria;

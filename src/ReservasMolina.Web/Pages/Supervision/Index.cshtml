@@ -7,12 +7,14 @@
 <p class="text-muted">Vista <code>venta.v_OcupacionSalida</code>. Sin datos personales de pasajeros. Horas en hora de Lima.</p>
 
 <div class="row g-3 mb-4">
-    <div class="col-sm-4"><div class="card text-center"><div class="card-body">
+    <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body">
         <div class="display-6">@Model.Ocupacion.Count</div><div class="text-muted small">Salidas</div></div></div></div>
-    <div class="col-sm-4"><div class="card text-center"><div class="card-body">
-        <div class="display-6">@Model.Ocupacion.Sum(o => o.Confirmados)</div><div class="text-muted small">Asientos confirmados</div></div></div></div>
-    <div class="col-sm-4"><div class="card text-center"><div class="card-body">
-        <div class="display-6">@Model.Ocupacion.Sum(o => o.Retenidos)</div><div class="text-muted small">Asientos retenidos ahora</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body">
+        <div class="display-6">@Model.Ocupacion.Sum(o => o.Confirmados)</div><div class="text-muted small">Asientos pagados</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body">
+        <div class="display-6">@Model.Ocupacion.Sum(o => o.Separados)</div><div class="text-muted small">Separados con adelanto</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body">
+        <div class="display-6">@Model.Ocupacion.Sum(o => o.Retenidos)</div><div class="text-muted small">Retenidos ahora</div></div></div></div>
 </div>
 
 <div class="table-responsive">
@@ -21,8 +23,8 @@
             <tr>
                 <th>Salida</th><th>Ruta</th><th>Fecha y hora</th>
                 <th class="text-center">Total</th><th class="text-center">Libres</th>
-                <th class="text-center">Retenidos</th><th class="text-center">Confirmados</th>
-                <th style="width: 22%">Ocupación confirmada</th>
+                <th class="text-center">Retenidos</th><th class="text-center">Separados</th><th class="text-center">Pagados</th>
+                <th style="width: 20%">Ocupación pagada</th>
             </tr>
         </thead>
         <tbody>
@@ -35,6 +37,7 @@
                     <td class="text-center">@o.TotalAsientos</td>
                     <td class="text-center">@o.Libres</td>
                     <td class="text-center">@o.Retenidos</td>
+                    <td class="text-center">@o.Separados</td>
                     <td class="text-center">@o.Confirmados</td>
                     <td>
                         <div class="progress" role="progressbar" aria-valuenow="@o.PorcentajeOcupacion" aria-valuemin="0" aria-valuemax="100">

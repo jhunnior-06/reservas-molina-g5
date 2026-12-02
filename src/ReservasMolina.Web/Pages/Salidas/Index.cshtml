@@ -38,9 +38,11 @@ else
                     <th>Salida</th>
                     <th>Ruta</th>
                     <th>Fecha y hora</th>
+                    <th class="text-end">Desde</th>
                     <th class="text-center">Libres</th>
                     <th class="text-center">Retenidos</th>
-                    <th class="text-center">Confirmados</th>
+                    <th class="text-center">Separados</th>
+                    <th class="text-center">Vendidos</th>
                     <th></th>
                 </tr>
             </thead>
@@ -51,8 +53,10 @@ else
                         <td>#@s.SalidaId</td>
                         <td>@s.Ruta</td>
                         <td>@HoraLima.Formatear(s.SaleUtc)</td>
+                        <td class="text-end text-nowrap fw-semibold">@Moneda.Soles(s.PrecioDesde)</td>
                         <td class="text-center"><span class="badge text-bg-success">@s.Libres</span></td>
                         <td class="text-center"><span class="badge text-bg-warning">@s.Retenidos</span></td>
+                        <td class="text-center"><span class="badge text-bg-primary">@s.Separados</span></td>
                         <td class="text-center"><span class="badge text-bg-secondary">@s.Confirmados</span></td>
                         <td class="text-end">
                             <a asp-page="./Mapa" asp-route-id="@s.SalidaId" class="btn btn-sm btn-primary">Ver asientos</a>

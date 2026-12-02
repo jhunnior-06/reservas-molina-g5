@@ -16,7 +16,7 @@ public sealed class SupervisionRepositorio : ISupervisionRepositorio
         Protegido.EjecutarAsync<IReadOnlyList<OcupacionSalida>>(async () =>
         {
             const string sql = """
-                SELECT SalidaId, Ruta, SaleUtc, TotalAsientos, Libres, Retenidos, Confirmados, PorcentajeOcupacion
+                SELECT SalidaId, Ruta, SaleUtc, TotalAsientos, Libres, Retenidos, Separados, Confirmados, PorcentajeOcupacion
                 FROM venta.v_OcupacionSalida
                 WHERE SaleUtc > DATEADD(DAY, -1, SYSUTCDATETIME())
                 ORDER BY SaleUtc, SalidaId;
@@ -31,7 +31,7 @@ public sealed class SupervisionRepositorio : ISupervisionRepositorio
             {
                 lista.Add(new OcupacionSalida(
                     r.Entero("SalidaId"), r.Texto("Ruta"), r.FechaUtc("SaleUtc"), r.Entero("TotalAsientos"),
-                    r.Entero("Libres"), r.Entero("Retenidos"), r.Entero("Confirmados"),
+                    r.Entero("Libres"), r.Entero("Retenidos"), r.Entero("Separados"), r.Entero("Confirmados"),
                     Convert.ToDecimal(r["PorcentajeOcupacion"])));
             }
             return lista;

@@ -52,7 +52,7 @@ public class MapaModel : PaginaBase
         if (creada is not null)
         {
             Exito($"Reserva {creada.ReservaId} registrada (asientos {string.Join(" y ", numeros)}). " +
-                  $"Confírmela antes de las {HoraLima.DesdeUtc(creada.VenceUtc):HH:mm} (hora de Lima).");
+                  $"Pague el total o sepárela con un adelanto antes de las {HoraLima.DesdeUtc(creada.VenceUtc):HH:mm} (hora de Lima).");
             return RedirectToPage("/Reservas/Index");
         }
 

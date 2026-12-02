@@ -4,6 +4,7 @@ public enum EstadoAsiento
 {
     Libre,
     Retenido,
+    Separado,
     Confirmado
 }
 
@@ -16,13 +17,16 @@ public sealed record SalidaResumen(
     int TotalAsientos,
     int Libres,
     int Retenidos,
-    int Confirmados);
+    int Separados,
+    int Confirmados,
+    decimal PrecioDesde);
 
 /// <summary>Un asiento del mapa de una salida.</summary>
 public sealed record AsientoMapa(
     short Numero,
     byte Piso,
     string Tipo,
+    decimal Precio,
     EstadoAsiento Estado,
     DateTime? VenceUtc);
 

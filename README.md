@@ -10,9 +10,11 @@ Sistema de reservas de asientos con control de concurrencia en SQL Server. Proye
 
 | Perfil | Qué puede hacer |
 |---|---|
-| Boletería | Ver salidas y el mapa de asientos, retener 1 o 2 asientos, confirmar o cancelar, ver todas las reservas y administrar los pasajeros (CRUD) |
-| Cliente web | **Crear su cuenta**, completar **Mis datos** (documento, celular, fecha de nacimiento), ver salidas y el mapa, retener, confirmar o cancelar **solo sus** reservas |
+| Boletería | Ver salidas y el mapa de asientos con sus precios, retener 1 o 2 asientos, cobrar el total o el **saldo** de una reserva separada, cancelar, ver todas las reservas y administrar los pasajeros (CRUD) |
+| Cliente web | **Crear su cuenta**, completar **Mis datos** (documento, celular, fecha de nacimiento), ver salidas y el mapa con precios, retener, **pagar el total o separar con un adelanto del 30 %** y cancelar **solo sus** reservas |
 | Supervisión | Ver el reporte de ocupación, la auditoría (exportable a CSV) y el laboratorio de concurrencia |
+
+**Pagos:** son simulados (no se piden datos de tarjeta). Un asiento separado con adelanto debe pagar el saldo en boletería hasta 2 horas antes de la salida; si no, se libera.
 
 **Laboratorio de concurrencia:** dos conexiones simultáneas a SQL Server que reproducen tres escenarios: el mismo asiento pedido por dos personas, READ UNCOMMITTED frente a READ COMMITTED, y un deadlock con orden inverso frente a su mitigación con orden fijo.
 

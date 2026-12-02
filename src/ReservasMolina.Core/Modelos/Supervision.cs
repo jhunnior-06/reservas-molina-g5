@@ -7,6 +7,7 @@ public sealed record OcupacionSalida(
     int TotalAsientos,
     int Libres,
     int Retenidos,
+    int Separados,
     int Confirmados,
     decimal PorcentajeOcupacion);
 

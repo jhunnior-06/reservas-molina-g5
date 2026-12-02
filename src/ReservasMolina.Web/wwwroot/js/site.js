@@ -5,6 +5,7 @@ function iniciarMapaAsientos(maximo) {
     const bloque2 = document.getElementById('bloque-pasajero2');
     const pasajero2 = bloque2?.querySelector('select');
     const boton = document.getElementById('btn-reservar');
+    const totalEl = document.getElementById('resumen-total');
 
     function actualizar() {
         const elegidas = casillas.filter(c => c.checked).map(c => Number(c.value)).sort((a, b) => a - b);
@@ -12,6 +13,8 @@ function iniciarMapaAsientos(maximo) {
             if (!c.checked && !c.hasAttribute('data-ocupado')) c.disabled = elegidas.length >= maximo;
         });
         resumen.textContent = elegidas.length ? elegidas.join(' y ') : 'ninguno';
+        const total = casillas.filter(c => c.checked).reduce((suma, c) => suma + Number(c.dataset.precio || 0), 0);
+        if (totalEl) totalEl.textContent = 'S/ ' + total.toFixed(2);
         bloque2.hidden = elegidas.length < 2;
         pasajero2.required = elegidas.length >= 2;
         boton.disabled = elegidas.length === 0;

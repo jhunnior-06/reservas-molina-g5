@@ -73,3 +73,11 @@ Antes de usarlas, revise:
 a una base que ya está instalada (local o Azure). Se puede ejecutar más de una vez. En Azure,
 conéctese a la base `IS382_Grupo5_Molina` (no a `master`) y pulse F5. Las instalaciones nuevas
 ya lo incluyen en los scripts 01, 02 y 03.
+
+## Actualización: precio del pasaje y pago con adelanto
+
+`11_precios_y_pagos.sql` agrega el precio por piso de cada salida, el total y lo pagado de cada
+reserva, el estado **SEPARADA** (asiento asegurado con un adelanto del 30 %), la tabla `venta.Pago` y
+el cobro del saldo en boletería (`venta.usp_PagarSaldo`) hasta 2 horas antes de la salida. Los pagos
+son simulados. Se puede ejecutar más de una vez; en Azure, conéctese a `IS382_Grupo5_Molina` y pulse
+F5. Las instalaciones nuevas ya lo incluyen en los scripts 01 a 04.
