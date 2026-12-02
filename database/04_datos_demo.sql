@@ -72,6 +72,7 @@ GO
 
 /* Usuarios de demostración de la aplicación web.
    Clave de todos: Molina#2026  (hash PBKDF2-SHA512, 100 000 iteraciones).
+   Solo para instalaciones locales: en una base publicada, cambie estas claves.
    Para cambiar una clave, genere el hash con:
        dotnet run --project src/ReservasMolina.Web -- hash "NuevaClave"
    y actualice la columna ClaveHash. */

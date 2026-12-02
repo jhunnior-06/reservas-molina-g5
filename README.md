@@ -56,7 +56,7 @@ dotnet test
 dotnet run --project src/ReservasMolina.Web
 ```
 
-4. Abra `http://localhost:5080` e ingrese con `boleteria1`, `cliente1`, `cliente2` o `supervisor1`. La contraseña de demostración es `Molina#2026`; cámbiela antes de publicar.
+4. Abra `http://localhost:5080` e ingrese con `boleteria1`, `cliente1`, `cliente2` o `supervisor1`. En una instalación local, la contraseña de demostración está en `database/04_datos_demo.sql`. En la versión publicada esas cuentas tienen otras contraseñas, que el grupo comparte solo entre sus integrantes.
 
 ## Forma de trabajo: Spec-Driven Development
 
