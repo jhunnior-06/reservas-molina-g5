@@ -61,15 +61,21 @@ public class EditarModel : PaginaBase
         return Page();
     }
 
-    /// <summary>Asientos libres de una salida, para elegirlos sin salir del formulario.</summary>
+    /// <summary>Mapa de asientos de una salida (libres y ocupados), para mostrarlo al cliente en el mostrador.</summary>
     public async Task<IActionResult> OnGetAsientosAsync(int salidaId, CancellationToken ct)
     {
         var mapa = await _salidas.ObtenerMapaAsync(salidaId, ct);
         if (mapa is null) return NotFound();
         return new JsonResult(mapa.Asientos
-            .Where(a => a.Estado == EstadoAsiento.Libre)
             .OrderBy(a => a.Numero)
-            .Select(a => new { numero = a.Numero, piso = a.Piso, tipo = a.Tipo, precio = a.Precio }));
+            .Select(a => new
+            {
+                numero = a.Numero,
+                piso = a.Piso,
+                tipo = a.Tipo,
+                precio = a.Precio,
+                estado = a.Estado.ToString().ToLowerInvariant()
+            }));
     }
 
     public async Task<IActionResult> OnPostAsync(int? id, CancellationToken ct)

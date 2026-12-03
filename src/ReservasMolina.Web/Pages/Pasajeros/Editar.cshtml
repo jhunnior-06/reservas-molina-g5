@@ -4,7 +4,7 @@
     ViewData["Title"] = Model.EsNuevo ? "Nuevo pasajero" : "Editar pasajero";
 }
 <div class="row justify-content-center">
-    <div class="col-md-7">
+    <div class="col-lg-9">
         <a asp-page="./Index" class="small">&larr; Volver a pasajeros</a>
         <h1 class="h3 mt-2">@ViewData["Title"]</h1>
         @if (Model.MensajeError is not null)
@@ -29,7 +29,6 @@
                         {
                             <p class="small text-muted mb-0">No hay salidas con asientos libres.</p>
                         }
-                        <input type="hidden" asp-for="Asiento" id="asiento-elegido" />
                         <div id="asientos-libres"></div>
                         <p class="small mb-0 mt-2" id="resumen-asiento"></p>
                     </div>
@@ -50,50 +49,71 @@
             const salida = document.getElementById('sel-salida');
             if (!salida) return;
             const contenedor = document.getElementById('asientos-libres');
-            const oculto = document.getElementById('asiento-elegido');
             const resumen = document.getElementById('resumen-asiento');
+            const rotulos = { libre: 'Libre', retenido: 'Retenido', separado: 'Separado', confirmado: 'Vendido' };
+            const soles = n => 'S/ ' + Number(n).toFixed(2);
 
-            function elegir(boton, a) {
-                contenedor.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-                boton.classList.add('active');
-                oculto.value = a.numero;
-                resumen.textContent = 'Asiento ' + a.numero + ' (piso ' + a.piso + ', S/ ' + Number(a.precio).toFixed(2) +
-                    '). Al guardar se retiene y luego se cobra en Reservas.';
+            // Mismo mapa que ven los clientes: todos los asientos por piso, con su estado y precio.
+            function dibujar(asientos) {
+                contenedor.innerHTML = '';
+                const leyenda = document.createElement('div');
+                leyenda.className = 'd-flex flex-wrap gap-3 small my-2';
+                leyenda.innerHTML = '<span><span class="leyenda asiento-libre"></span> Libre</span>' +
+                    '<span><span class="leyenda asiento-seleccionado"></span> Seleccionado</span>' +
+                    '<span><span class="leyenda asiento-retenido"></span> Retenido</span>' +
+                    '<span><span class="leyenda asiento-separado"></span> Separado</span>' +
+                    '<span><span class="leyenda asiento-confirmado"></span> Vendido</span>';
+                contenedor.appendChild(leyenda);
+
+                [...new Set(asientos.map(a => a.piso))].sort().forEach(piso => {
+                    const delPiso = asientos.filter(a => a.piso === piso);
+                    const libres = delPiso.filter(a => a.estado === 'libre').length;
+                    const tarjeta = document.createElement('div');
+                    tarjeta.className = 'card mb-3';
+                    tarjeta.innerHTML = '<div class="card-header py-2 d-flex justify-content-between"><span>Piso ' + piso +
+                        '</span><span class="text-muted small">' + libres + ' libres · ' + soles(delPiso[0].precio) +
+                        ' por asiento</span></div>';
+                    const cuerpo = document.createElement('div');
+                    cuerpo.className = 'card-body';
+                    const mapa = document.createElement('div');
+                    mapa.className = 'mapa-asientos';
+                    delPiso.forEach(a => {
+                        const libre = a.estado === 'libre';
+                        const etiqueta = document.createElement('label');
+                        etiqueta.className = 'asiento asiento-' + a.estado;
+                        etiqueta.title = 'Asiento ' + a.numero + ' · ' + a.tipo.toLowerCase() + ' · ' + rotulos[a.estado].toLowerCase();
+                        const radio = document.createElement('input');
+                        radio.type = 'radio';
+                        radio.name = 'Asiento';
+                        radio.value = a.numero;
+                        radio.disabled = !libre;
+                        radio.addEventListener('change', () => {
+                            resumen.textContent = 'Asiento ' + a.numero + ' (piso ' + a.piso + ', ' + soles(a.precio) +
+                                '). Al guardar se retiene y luego se cobra en Reservas.';
+                        });
+                        etiqueta.appendChild(radio);
+                        etiqueta.insertAdjacentHTML('beforeend', '<span>' + a.numero + '</span><small>' + rotulos[a.estado] + '</small>' +
+                            (libre ? '<small class="precio">' + soles(a.precio) + '</small>' : ''));
+                        mapa.appendChild(etiqueta);
+                    });
+                    cuerpo.appendChild(mapa);
+                    tarjeta.appendChild(cuerpo);
+                    contenedor.appendChild(tarjeta);
+                });
             }
 
             async function cargar() {
                 contenedor.innerHTML = '';
-                oculto.value = '';
                 resumen.textContent = '';
                 if (!salida.value) return;
-                contenedor.textContent = 'Cargando asientos libres…';
+                contenedor.textContent = 'Cargando mapa de asientos…';
                 try {
                     const r = await fetch('?handler=Asientos&salidaId=' + encodeURIComponent(salida.value));
                     const asientos = r.ok ? await r.json() : [];
-                    contenedor.innerHTML = '';
-                    if (asientos.length === 0) { contenedor.textContent = 'Esta salida ya no tiene asientos libres.'; return; }
-                    [1, 2].forEach(piso => {
-                        const delPiso = asientos.filter(a => a.piso === piso);
-                        if (delPiso.length === 0) return;
-                        const titulo = document.createElement('div');
-                        titulo.className = 'small text-muted mt-2 mb-1';
-                        titulo.textContent = 'Piso ' + piso + ' · ' + delPiso.length + ' libres · S/ ' + Number(delPiso[0].precio).toFixed(2);
-                        contenedor.appendChild(titulo);
-                        const fila = document.createElement('div');
-                        fila.className = 'd-flex flex-wrap gap-1';
-                        delPiso.forEach(a => {
-                            const b = document.createElement('button');
-                            b.type = 'button';
-                            b.className = 'btn btn-sm btn-outline-primary';
-                            b.textContent = a.numero;
-                            b.title = 'Asiento ' + a.numero + ' · ' + a.tipo.toLowerCase();
-                            b.addEventListener('click', () => elegir(b, a));
-                            fila.appendChild(b);
-                        });
-                        contenedor.appendChild(fila);
-                    });
+                    if (asientos.length === 0) { contenedor.textContent = 'No se pudo cargar el mapa de esta salida.'; return; }
+                    dibujar(asientos);
                 } catch {
-                    contenedor.textContent = 'No se pudieron cargar los asientos. Puede elegirlo después en Salidas.';
+                    contenedor.textContent = 'No se pudo cargar el mapa. Puede elegir el asiento después en Salidas.';
                 }
             }
 
