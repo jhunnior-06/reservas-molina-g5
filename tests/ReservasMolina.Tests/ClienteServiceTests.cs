@@ -6,27 +6,28 @@ namespace ReservasMolina.Tests;
 
 public class ClienteServiceTests
 {
-    private static readonly DateOnly Hoy = new(2026, 11, 27);
-
     private static DatosCliente Base() =>
-        new("cliente1", "Ana Quispe", "ana@correo.pe", "DNI", "45678912", "987654321", new DateOnly(2000, 5, 10));
+        new("cliente1", "Quispe Huamán", "Ana", "ana@correo.pe", "DNI", "45678912", "987654321", 26);
 
     [Fact]
-    public void DatosCompletos_SonValidos() => ClienteService.Validar(Base(), Hoy);
+    public void DatosCompletos_SonValidos() => ClienteService.Normalizar(Base());
 
     [Fact]
-    public void SoloNombreYCorreo_SonValidos() =>
-        ClienteService.Validar(Base() with { TipoDocumento = null, NumeroDocumento = null, Telefono = null, FechaNacimiento = null }, Hoy);
+    public void SinTelefono_EsValido() =>
+        Assert.Null(ClienteService.Normalizar(Base() with { Telefono = null }).Telefono);
 
     [Fact]
     public void Normalizar_LimpiaEspaciosYMayusculas()
     {
-        var d = ClienteService.Normalizar(Base() with { Correo = " Ana@Correo.PE ", TipoDocumento = "dni", Telefono = "987 654 321", NumeroDocumento = " " });
+        var d = ClienteService.Normalizar(Base() with
+        {
+            Correo = " Ana@Correo.PE ", TipoDocumento = "dni", Telefono = "987 654 321", Apellidos = " Quispe  Huamán "
+        });
 
         Assert.Equal("ana@correo.pe", d.Correo);
         Assert.Equal("DNI", d.TipoDocumento);
         Assert.Equal("987654321", d.Telefono);
-        Assert.Null(d.NumeroDocumento);
+        Assert.Equal("Quispe Huamán", d.Apellidos);
     }
 
     [Theory]
@@ -37,16 +38,22 @@ public class ClienteServiceTests
     [InlineData("RUC", "45678912")]    // tipo no admitido
     public void DocumentoInvalido_Falla(string? tipo, string? numero) =>
         Assert.Throws<ValidacionException>(() =>
-            ClienteService.Validar(Base() with { TipoDocumento = tipo, NumeroDocumento = numero }, Hoy));
+            ClienteService.Normalizar(Base() with { TipoDocumento = tipo, NumeroDocumento = numero }));
 
     [Theory]
     [InlineData("98765")]
     [InlineData("98765432a")]
     public void TelefonoInvalido_Falla(string telefono) =>
-        Assert.Throws<ValidacionException>(() => ClienteService.Validar(Base() with { Telefono = telefono }, Hoy));
+        Assert.Throws<ValidacionException>(() => ClienteService.Normalizar(Base() with { Telefono = telefono }));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(-1)]
+    [InlineData(121)]
+    public void EdadInvalida_Falla(int? edad) =>
+        Assert.Throws<ValidacionException>(() => ClienteService.Normalizar(Base() with { Edad = edad }));
 
     [Fact]
-    public void NacimientoEnElFuturo_Falla() =>
-        Assert.Throws<ValidacionException>(() =>
-            ClienteService.Validar(Base() with { FechaNacimiento = Hoy.AddDays(1) }, Hoy));
+    public void CorreoInvalido_Falla() =>
+        Assert.Throws<ValidacionException>(() => ClienteService.Normalizar(Base() with { Correo = "ana-correo" }));
 }

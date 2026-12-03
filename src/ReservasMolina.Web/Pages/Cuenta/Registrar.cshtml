@@ -26,10 +26,17 @@
                     }
 
                     <form method="post" novalidate>
-                        <div class="mb-3">
-                            <label asp-for="Formulario.NombreCompleto" class="form-label">Nombre completo *</label>
-                            <input asp-for="Formulario.NombreCompleto" class="form-control" autocomplete="name" autofocus />
-                            <span asp-validation-for="Formulario.NombreCompleto" class="text-danger small"></span>
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label asp-for="Formulario.Apellidos" class="form-label">Apellidos *</label>
+                                <input asp-for="Formulario.Apellidos" class="form-control" autocomplete="family-name" autofocus />
+                                <span asp-validation-for="Formulario.Apellidos" class="text-danger small"></span>
+                            </div>
+                            <div class="col-sm-6">
+                                <label asp-for="Formulario.Nombres" class="form-label">Nombres *</label>
+                                <input asp-for="Formulario.Nombres" class="form-control" autocomplete="given-name" />
+                                <span asp-validation-for="Formulario.Nombres" class="text-danger small"></span>
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label asp-for="Formulario.Correo" class="form-label">Correo electrónico *</label>

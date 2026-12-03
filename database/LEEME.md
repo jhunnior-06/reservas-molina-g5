@@ -99,3 +99,11 @@ nombre ni el documento de los pasajeros. Se puede ejecutar más de una vez. En A
 agrega `cat.Pasajero.Edad`, la calcula para los pasajeros que ya tenían fecha de nacimiento, elimina
 esa columna y actualiza `venta.usp_GestionarPasajero`. Ejecútelo después del script 12 y antes de
 publicar la versión de la aplicación que lo usa.
+
+## Actualización: "Mis datos" y "Crear cuenta" como en Boletería
+
+`14_mis_datos_cliente.sql` hace que el cliente web registre lo mismo que Boletería pide de un pasajero:
+apellidos, nombres, tipo y número de documento (DNI, carné de extranjería o pasaporte), teléfono y edad,
+además de su correo. Agrega `Apellidos`, `Nombres` y `Edad` a `seg.UsuarioApp`, pasa el nombre completo
+anterior a `Nombres`, convierte la fecha de nacimiento en edad y la elimina, y cambia el tipo `PASAPORTE`
+por `PAS`. Ejecútelo después del script 13 y antes de publicar la versión de la aplicación que lo usa.

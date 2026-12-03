@@ -64,14 +64,13 @@ public sealed class AutenticacionService
     public async Task<ResultadoAutenticacion> RegistrarClienteAsync(NuevoCliente datos, CancellationToken ct = default)
     {
         var usuario = (datos.Usuario ?? string.Empty).Trim().ToLowerInvariant();
-        var nombre = (datos.NombreCompleto ?? string.Empty).Trim();
+        var apellidos = DatosPersona.NormalizarNombre(datos.Apellidos, "Los apellidos");
+        var nombres = DatosPersona.NormalizarNombre(datos.Nombres, "Los nombres");
         var correo = (datos.Correo ?? string.Empty).Trim().ToLowerInvariant();
         var clave = datos.Clave ?? string.Empty;
 
         if (!FormatoUsuario.IsMatch(usuario))
             throw new ValidacionException("El usuario debe tener entre 4 y 30 caracteres: letras minúsculas, números, punto o guion bajo.");
-        if (nombre.Length is < 3 or > 100)
-            throw new ValidacionException("Escriba su nombre completo (entre 3 y 100 caracteres).");
         if (correo.Length > 120 || !ClienteService.EsCorreoValido(correo))
             throw new ValidacionException("Escriba un correo electrónico válido.");
         if (!EsClaveSegura(clave))
@@ -79,7 +78,7 @@ public sealed class AutenticacionService
         if (clave != datos.ConfirmarClave)
             throw new ValidacionException("Las contraseñas no coinciden.");
 
-        await _credenciales.RegistrarClienteAsync(usuario, nombre, correo, HashClaves.Crear(clave), ct);
+        await _credenciales.RegistrarClienteAsync(usuario, apellidos, nombres, correo, HashClaves.Crear(clave), ct);
         return ResultadoAutenticacion.Correcto(usuario, Perfil.Web);
     }
 

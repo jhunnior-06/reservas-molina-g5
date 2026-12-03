@@ -30,11 +30,11 @@ public class RegistrarModel : PageModel
         try
         {
             var resultado = await _autenticacion.RegistrarClienteAsync(new NuevoCliente(
-                Formulario.Usuario, Formulario.NombreCompleto, Formulario.Correo,
+                Formulario.Usuario, Formulario.Apellidos, Formulario.Nombres, Formulario.Correo,
                 Formulario.Clave, Formulario.ConfirmarClave), ct);
 
             await Sesion.IniciarAsync(HttpContext, resultado.Usuario!, Perfil.Web);
-            TempData["Exito"] = $"¡Bienvenido, {Formulario.NombreCompleto.Trim()}! Tu cuenta fue creada. Completa tus datos para agilizar tus reservas.";
+            TempData["Exito"] = $"¡Bienvenido, {Formulario.Nombres.Trim()}! Tu cuenta fue creada. Completa tus datos para agilizar tus reservas.";
             return RedirectToPage("/Cuenta/MisDatos");
         }
         catch (ReglaNegocioException ex)
@@ -46,10 +46,15 @@ public class RegistrarModel : PageModel
 
     public sealed class FormularioRegistro
     {
-        [Required(ErrorMessage = "Escriba su nombre completo.")]
-        [StringLength(100, MinimumLength = 3, ErrorMessage = "Entre 3 y 100 caracteres.")]
-        [Display(Name = "Nombre completo")]
-        public string NombreCompleto { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Escriba sus apellidos.")]
+        [StringLength(100)]
+        [Display(Name = "Apellidos")]
+        public string Apellidos { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Escriba sus nombres.")]
+        [StringLength(100)]
+        [Display(Name = "Nombres")]
+        public string Nombres { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Escriba su correo.")]
         [EmailAddress(ErrorMessage = "Correo no válido.")]

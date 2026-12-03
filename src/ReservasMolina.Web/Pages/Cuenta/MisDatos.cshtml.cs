@@ -28,12 +28,13 @@ public class MisDatosModel : PaginaBase
         Usuario = datos.Usuario;
         Formulario = new FormularioDatos
         {
-            NombreCompleto = datos.NombreCompleto,
+            Apellidos = datos.Apellidos,
+            Nombres = datos.Nombres,
             Correo = datos.Correo,
-            TipoDocumento = datos.TipoDocumento,
+            TipoDocumento = datos.TipoDocumento ?? TiposDocumento.Dni,
             NumeroDocumento = datos.NumeroDocumento,
             Telefono = datos.Telefono,
-            FechaNacimiento = datos.FechaNacimiento
+            Edad = datos.Edad
         };
         return Page();
     }
@@ -46,8 +47,8 @@ public class MisDatosModel : PaginaBase
         var resultado = await IntentarAsync(async () =>
         {
             await _clientes.ActualizarAsync(new DatosCliente(
-                Usuario, Formulario.NombreCompleto, Formulario.Correo, Formulario.TipoDocumento,
-                Formulario.NumeroDocumento, Formulario.Telefono, Formulario.FechaNacimiento), ct);
+                Usuario, Formulario.Apellidos, Formulario.Nombres, Formulario.Correo, Formulario.TipoDocumento,
+                Formulario.NumeroDocumento, Formulario.Telefono, Formulario.Edad), ct);
             Exito("Tus datos se guardaron correctamente.");
         });
         if (resultado is not null) return resultado;
@@ -63,24 +64,31 @@ public class MisDatosModel : PaginaBase
 
     public sealed class FormularioDatos
     {
-        [Required(ErrorMessage = "Escriba su nombre completo.")]
-        [StringLength(100, MinimumLength = 3, ErrorMessage = "Entre 3 y 100 caracteres.")]
-        public string NombreCompleto { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Escriba sus apellidos.")]
+        [StringLength(100)]
+        public string Apellidos { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Escriba sus nombres.")]
+        [StringLength(100)]
+        public string Nombres { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Escriba su correo.")]
         [EmailAddress(ErrorMessage = "Correo no válido.")]
         [StringLength(120)]
         public string Correo { get; set; } = string.Empty;
 
-        public string? TipoDocumento { get; set; }
+        [Required(ErrorMessage = "Elija el tipo de documento.")]
+        public string? TipoDocumento { get; set; } = TiposDocumento.Dni;
 
-        [StringLength(12)]
+        [Required(ErrorMessage = "Escriba el número de documento.")]
+        [StringLength(15)]
         public string? NumeroDocumento { get; set; }
 
-        [StringLength(15)]
+        [StringLength(20)]
         public string? Telefono { get; set; }
 
-        [DataType(DataType.Date)]
-        public DateOnly? FechaNacimiento { get; set; }
+        [Required(ErrorMessage = "Escriba su edad.")]
+        [Range(0, 120, ErrorMessage = "La edad debe estar entre 0 y 120 años.")]
+        public int? Edad { get; set; }
     }
 }

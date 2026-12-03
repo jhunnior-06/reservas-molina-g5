@@ -23,7 +23,7 @@ public sealed record DatosPasajero(
     string TipoDocumento,
     string NumeroDocumento,
     string? Telefono,
-    int Edad);
+    int? Edad);
 
 /// <summary>Pasajero registrado. Los pasajeros de demostración antiguos pueden no tener documento ni edad.</summary>
 public sealed record Pasajero(

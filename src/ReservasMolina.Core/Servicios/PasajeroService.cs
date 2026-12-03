@@ -64,40 +64,13 @@ public sealed partial class PasajeroService
         ArgumentNullException.ThrowIfNull(d);
 
         var codigo = string.IsNullOrWhiteSpace(d.Codigo) ? null : NormalizarCodigo(d.Codigo);
-        var apellidos = NormalizarNombre(d.Apellidos, "Los apellidos");
-        var nombres = NormalizarNombre(d.Nombres, "Los nombres");
+        var apellidos = DatosPersona.NormalizarNombre(d.Apellidos, "Los apellidos");
+        var nombres = DatosPersona.NormalizarNombre(d.Nombres, "Los nombres");
+        var (tipo, numero) = DatosPersona.NormalizarDocumento(d.TipoDocumento, d.NumeroDocumento);
+        var telefono = DatosPersona.NormalizarTelefono(d.Telefono);
+        var edad = DatosPersona.ValidarEdad(d.Edad);
 
-        var tipo = (d.TipoDocumento ?? string.Empty).Trim().ToUpperInvariant();
-        if (!TiposDocumento.Nombres.ContainsKey(tipo))
-            throw new ValidacionException("Elija el tipo de documento: DNI, carné de extranjería o pasaporte.");
-
-        var numero = Espacios().Replace(d.NumeroDocumento ?? string.Empty, string.Empty).ToUpperInvariant();
-        var numeroValido = tipo switch
-        {
-            TiposDocumento.Dni => Dni().IsMatch(numero),
-            TiposDocumento.CarneExtranjeria => Alfanumerico().IsMatch(numero) && numero.Length is >= 9 and <= 12,
-            _ => Alfanumerico().IsMatch(numero) && numero.Length is >= 6 and <= 12
-        };
-        if (!numeroValido)
-            throw new ValidacionException(tipo switch
-            {
-                TiposDocumento.Dni => "El DNI debe tener 8 dígitos.",
-                TiposDocumento.CarneExtranjeria => "El carné de extranjería debe tener entre 9 y 12 letras o números.",
-                _ => "El pasaporte debe tener entre 6 y 12 letras o números."
-            });
-
-        string? telefono = null;
-        if (!string.IsNullOrWhiteSpace(d.Telefono))
-        {
-            telefono = SeparadoresTelefono().Replace(d.Telefono, string.Empty);
-            if (!Telefono().IsMatch(telefono))
-                throw new ValidacionException("El teléfono debe tener entre 7 y 15 dígitos (por ejemplo, 987654321).");
-        }
-
-        if (d.Edad is < 0 or > 120)
-            throw new ValidacionException("La edad debe estar entre 0 y 120 años.");
-
-        return new DatosPasajero(codigo, apellidos, nombres, tipo, numero, telefono, d.Edad);
+        return new DatosPasajero(codigo, apellidos, nombres, tipo, numero, telefono, edad);
     }
 
     /// <summary>Acepta "p - 123", "P 123" o "P123" y devuelve "P-123".</summary>
@@ -118,16 +91,6 @@ public sealed partial class PasajeroService
         return SinGuion().IsMatch(b) ? "P-" + b[1..] : b;
     }
 
-    private static string NormalizarNombre(string? valor, string campo)
-    {
-        var v = Espacios().Replace((valor ?? string.Empty).Trim(), " ");
-        if (v.Length is < 2 or > 100)
-            throw new ValidacionException($"{campo} deben tener entre 2 y 100 caracteres.");
-        if (!Nombre().IsMatch(v))
-            throw new ValidacionException($"{campo} solo pueden tener letras, espacios, apóstrofo o guion.");
-        return v;
-    }
-
     [GeneratedRegex(@"^P-\d{1,18}$")]
     private static partial Regex FormatoCodigo();
 
@@ -136,19 +99,4 @@ public sealed partial class PasajeroService
 
     [GeneratedRegex(@"^P\d{1,18}$")]
     private static partial Regex SinGuion();
-
-    [GeneratedRegex(@"^\d{8}$")]
-    private static partial Regex Dni();
-
-    [GeneratedRegex(@"^[A-Z0-9]+$")]
-    private static partial Regex Alfanumerico();
-
-    [GeneratedRegex(@"[\s\-()]")]
-    private static partial Regex SeparadoresTelefono();
-
-    [GeneratedRegex(@"^\+?\d{7,15}$")]
-    private static partial Regex Telefono();
-
-    [GeneratedRegex(@"^\p{L}[\p{L} '\-.]*$")]
-    private static partial Regex Nombre();
 }

@@ -109,7 +109,7 @@ public sealed class PasajerosRepositorio : IPasajerosRepositorio
             cmd.Agregar("@TipoDocumento", SqlDbType.VarChar, datos.TipoDocumento, 3);
             cmd.Agregar("@NumeroDocumento", SqlDbType.VarChar, datos.NumeroDocumento, 12);
             cmd.Agregar("@Telefono", SqlDbType.VarChar, datos.Telefono, 16);
-            cmd.Agregar("@Edad", SqlDbType.TinyInt, (byte)datos.Edad);
+            cmd.Agregar("@Edad", SqlDbType.TinyInt, datos.Edad is int e ? (byte)e : null);
         }
         return cmd;
     }

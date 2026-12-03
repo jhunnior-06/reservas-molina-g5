@@ -64,7 +64,7 @@ public interface ICredencialesRepositorio
     Task RegistrarAccesoAsync(string usuario, bool exitoso, CancellationToken ct);
 
     /// <summary>Crea una cuenta con perfil Web. La clave llega como hash.</summary>
-    Task RegistrarClienteAsync(string usuario, string nombreCompleto, string correo, string claveHash, CancellationToken ct);
+    Task RegistrarClienteAsync(string usuario, string apellidos, string nombres, string correo, string claveHash, CancellationToken ct);
 }
 
 /// <summary>Datos de la cuenta del cliente que tiene la sesión abierta (nunca de otro).</summary>

@@ -24,14 +24,10 @@ public sealed class ClienteRepositorio : IClienteRepositorio
             await using var r = await cmd.ExecuteReaderAsync(ct);
             if (!await r.ReadAsync(ct)) return null;
 
-            DateOnly? nacimiento = r.IsDBNull(r.GetOrdinal("FechaNacimiento"))
-                ? null
-                : DateOnly.FromDateTime(r.GetDateTime(r.GetOrdinal("FechaNacimiento")));
-
             return new DatosCliente(
-                r.Texto("Usuario"), r.Texto("NombreCompleto"), r.Texto("Correo"),
-                r.TextoONulo("TipoDocumento"), r.TextoONulo("NumeroDocumento"), r.TextoONulo("Telefono"),
-                nacimiento);
+                r.Texto("Usuario"), r.TextoONulo("Apellidos") ?? string.Empty, r.TextoONulo("Nombres") ?? string.Empty,
+                r.TextoONulo("Correo") ?? string.Empty, r.TextoONulo("TipoDocumento"), r.TextoONulo("NumeroDocumento"),
+                r.TextoONulo("Telefono"), r.EnteroONulo("Edad"));
         });
 
     public Task ActualizarMisDatosAsync(DatosCliente datos, CancellationToken ct) =>
@@ -39,13 +35,13 @@ public sealed class ClienteRepositorio : IClienteRepositorio
         {
             await using var cn = await _fabrica.AbrirAsync(TipoConexion.Web, ct);
             await using var cmd = Ejecutor.Procedimiento(cn, "seg.usp_ActualizarMisDatos");
-            cmd.Agregar("@NombreCompleto", SqlDbType.NVarChar, datos.NombreCompleto, 100);
+            cmd.Agregar("@Apellidos", SqlDbType.NVarChar, datos.Apellidos, 100);
+            cmd.Agregar("@Nombres", SqlDbType.NVarChar, datos.Nombres, 100);
             cmd.Agregar("@Correo", SqlDbType.NVarChar, datos.Correo, 120);
             cmd.Agregar("@TipoDocumento", SqlDbType.VarChar, datos.TipoDocumento, 10);
             cmd.Agregar("@NumeroDocumento", SqlDbType.VarChar, datos.NumeroDocumento, 12);
-            cmd.Agregar("@Telefono", SqlDbType.VarChar, datos.Telefono, 15);
-            cmd.Agregar("@FechaNacimiento", SqlDbType.Date,
-                datos.FechaNacimiento?.ToDateTime(TimeOnly.MinValue));
+            cmd.Agregar("@Telefono", SqlDbType.VarChar, datos.Telefono, 16);
+            cmd.Agregar("@Edad", SqlDbType.TinyInt, datos.Edad is int e ? (byte)e : null);
             await cmd.ExecuteNonQueryAsync(ct);
         });
 }

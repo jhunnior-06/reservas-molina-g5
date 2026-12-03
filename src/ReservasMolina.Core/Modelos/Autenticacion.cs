@@ -15,14 +15,15 @@ public sealed record ResultadoAutenticacion(bool Exitoso, string? Usuario, Perfi
 }
 
 /// <summary>Datos que escribe una persona al crear su cuenta de cliente en la página web.</summary>
-public sealed record NuevoCliente(string Usuario, string NombreCompleto, string Correo, string Clave, string ConfirmarClave);
+public sealed record NuevoCliente(string Usuario, string Apellidos, string Nombres, string Correo, string Clave, string ConfirmarClave);
 
-/// <summary>Datos personales que el cliente completa en "Mis datos".</summary>
+/// <summary>Datos personales que el cliente completa en "Mis datos" (los mismos que pide Boletería).</summary>
 public sealed record DatosCliente(
     string Usuario,
-    string NombreCompleto,
+    string Apellidos,
+    string Nombres,
     string Correo,
     string? TipoDocumento,
     string? NumeroDocumento,
     string? Telefono,
-    DateOnly? FechaNacimiento);
+    int? Edad);

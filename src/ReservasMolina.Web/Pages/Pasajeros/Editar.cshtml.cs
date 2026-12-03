@@ -166,6 +166,6 @@ public class EditarModel : PaginaBase
         public int? Edad { get; set; }
 
         public DatosPasajero ADatos() =>
-            new(Codigo, Apellidos, Nombres, TipoDocumento, NumeroDocumento, Telefono, Edad ?? -1);
+            new(Codigo, Apellidos, Nombres, TipoDocumento, NumeroDocumento, Telefono, Edad);
     }
 }

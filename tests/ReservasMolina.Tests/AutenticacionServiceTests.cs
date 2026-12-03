@@ -24,9 +24,9 @@ public class AutenticacionServiceTests
 
         public List<(string Usuario, string Nombre, string Correo, string Hash)> Registrados { get; } = [];
 
-        public Task RegistrarClienteAsync(string usuario, string nombreCompleto, string correo, string claveHash, CancellationToken ct)
+        public Task RegistrarClienteAsync(string usuario, string apellidos, string nombres, string correo, string claveHash, CancellationToken ct)
         {
-            Registrados.Add((usuario, nombreCompleto, correo, claveHash));
+            Registrados.Add((usuario, $"{nombres} {apellidos}", correo, claveHash));
             return Task.CompletedTask;
         }
     }
@@ -89,7 +89,7 @@ public class AutenticacionServiceTests
         var servicio = new AutenticacionService(repo, TimeProvider.System);
 
         var r = await servicio.RegistrarClienteAsync(
-            new NuevoCliente(" Ana.Quispe ", "Ana Quispe Huamán", "Ana@Correo.PE", "Huamanga2026", "Huamanga2026"));
+            new NuevoCliente(" Ana.Quispe ", "Quispe Huamán", "Ana", "Ana@Correo.PE", "Huamanga2026", "Huamanga2026"));
 
         Assert.True(r.Exitoso);
         Assert.Equal(Perfil.Web, r.Perfil);
@@ -100,19 +100,19 @@ public class AutenticacionServiceTests
     }
 
     [Theory]
-    [InlineData("ab", "Ana Quispe", "ana@correo.pe", "Huamanga2026", "Huamanga2026")]      // usuario corto
-    [InlineData("ana q", "Ana Quispe", "ana@correo.pe", "Huamanga2026", "Huamanga2026")]   // espacio en usuario
-    [InlineData("anaq", "An", "ana@correo.pe", "Huamanga2026", "Huamanga2026")]            // nombre corto
-    [InlineData("anaq", "Ana Quispe", "ana-correo", "Huamanga2026", "Huamanga2026")]       // correo inválido
-    [InlineData("anaq", "Ana Quispe", "ana@correo.pe", "huamanga", "huamanga")]            // clave débil
-    [InlineData("anaq", "Ana Quispe", "ana@correo.pe", "Huamanga2026", "Huamanga2027")]    // no coinciden
-    public async Task Registrar_DatosInvalidos_NoLlegaALaBase(string usuario, string nombre, string correo, string clave, string confirmar)
+    [InlineData("ab", "Quispe", "ana@correo.pe", "Huamanga2026", "Huamanga2026")]      // usuario corto
+    [InlineData("ana q", "Quispe", "ana@correo.pe", "Huamanga2026", "Huamanga2026")]   // espacio en usuario
+    [InlineData("anaq", "Q", "ana@correo.pe", "Huamanga2026", "Huamanga2026")]         // apellido corto
+    [InlineData("anaq", "Quispe", "ana-correo", "Huamanga2026", "Huamanga2026")]       // correo inválido
+    [InlineData("anaq", "Quispe", "ana@correo.pe", "huamanga", "huamanga")]            // clave débil
+    [InlineData("anaq", "Quispe", "ana@correo.pe", "Huamanga2026", "Huamanga2027")]    // no coinciden
+    public async Task Registrar_DatosInvalidos_NoLlegaALaBase(string usuario, string apellidos, string correo, string clave, string confirmar)
     {
         var repo = new CredencialesFalsas();
         var servicio = new AutenticacionService(repo, TimeProvider.System);
 
         await Assert.ThrowsAsync<ValidacionException>(() =>
-            servicio.RegistrarClienteAsync(new NuevoCliente(usuario, nombre, correo, clave, confirmar)));
+            servicio.RegistrarClienteAsync(new NuevoCliente(usuario, apellidos, "Ana", correo, clave, confirmar)));
         Assert.Empty(repo.Registrados);
     }
 }

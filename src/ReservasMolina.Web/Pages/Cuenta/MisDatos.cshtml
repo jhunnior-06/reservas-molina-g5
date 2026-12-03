@@ -22,28 +22,34 @@
                 <form method="post" novalidate>
                     <h2 class="h6 text-uppercase text-muted mb-3">Datos personales</h2>
                     <div class="row g-3 mb-4">
-                        <div class="col-md-8">
-                            <label asp-for="Formulario.NombreCompleto" class="form-label">Nombre completo *</label>
-                            <input asp-for="Formulario.NombreCompleto" class="form-control" autocomplete="name" />
-                            <span asp-validation-for="Formulario.NombreCompleto" class="text-danger small"></span>
+                        <div class="col-md-6">
+                            <label asp-for="Formulario.Apellidos" class="form-label">Apellidos *</label>
+                            <input asp-for="Formulario.Apellidos" class="form-control" autocomplete="family-name" />
+                            <span asp-validation-for="Formulario.Apellidos" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Formulario.Nombres" class="form-label">Nombres *</label>
+                            <input asp-for="Formulario.Nombres" class="form-control" autocomplete="given-name" />
+                            <span asp-validation-for="Formulario.Nombres" class="text-danger small"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="Formulario.FechaNacimiento" class="form-label">Fecha de nacimiento</label>
-                            <input asp-for="Formulario.FechaNacimiento" type="date" class="form-control" autocomplete="bday" />
-                        </div>
-                        <div class="col-md-4">
-                            <label asp-for="Formulario.TipoDocumento" class="form-label">Tipo de documento</label>
+                            <label asp-for="Formulario.TipoDocumento" class="form-label">Tipo de documento *</label>
                             <select asp-for="Formulario.TipoDocumento" class="form-select">
-                                <option value="">— Elegir —</option>
-                                <option value="DNI">DNI</option>
-                                <option value="CE">Carné de extranjería</option>
-                                <option value="PASAPORTE">Pasaporte</option>
+                                @foreach (var t in TiposDocumento.Nombres)
+                                {
+                                    <option value="@t.Key">@t.Value</option>
+                                }
                             </select>
                         </div>
-                        <div class="col-md-8">
-                            <label asp-for="Formulario.NumeroDocumento" class="form-label">Número de documento</label>
-                            <input asp-for="Formulario.NumeroDocumento" class="form-control" inputmode="numeric" />
+                        <div class="col-md-5">
+                            <label asp-for="Formulario.NumeroDocumento" class="form-label">Número de documento *</label>
+                            <input asp-for="Formulario.NumeroDocumento" class="form-control" placeholder="DNI: 8 dígitos" />
                             <span asp-validation-for="Formulario.NumeroDocumento" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Formulario.Edad" class="form-label">Edad *</label>
+                            <input asp-for="Formulario.Edad" type="number" min="0" max="120" step="1" class="form-control" />
+                            <span asp-validation-for="Formulario.Edad" class="text-danger small"></span>
                         </div>
                     </div>
 
@@ -55,7 +61,7 @@
                             <span asp-validation-for="Formulario.Correo" class="text-danger small"></span>
                         </div>
                         <div class="col-md-5">
-                            <label asp-for="Formulario.Telefono" class="form-label">Celular</label>
+                            <label asp-for="Formulario.Telefono" class="form-label">Teléfono <span class="text-muted small">(opcional)</span></label>
                             <input asp-for="Formulario.Telefono" type="tel" class="form-control" inputmode="numeric"
                                    autocomplete="tel" placeholder="9XXXXXXXX" />
                             <span asp-validation-for="Formulario.Telefono" class="text-danger small"></span>
