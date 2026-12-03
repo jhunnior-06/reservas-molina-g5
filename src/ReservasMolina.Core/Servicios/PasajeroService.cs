@@ -42,11 +42,15 @@ public sealed partial class PasajeroService
 
     public static (string Codigo, string Nombre) Normalizar(string? codigo, string? nombre)
     {
-        var c = (codigo ?? string.Empty).Trim().ToUpperInvariant();
+        // Se aceptan variantes como "p - 123", "P 123" o "P123": se quitan los espacios
+        // y, si falta, se agrega el guion, para guardar siempre "P-123".
+        var c = Espacios().Replace(codigo ?? string.Empty, string.Empty).ToUpperInvariant();
+        if (SinGuion().IsMatch(c))
+            c = "P-" + c[1..];
         var n = (nombre ?? string.Empty).Trim();
 
         if (!FormatoCodigo().IsMatch(c))
-            throw new ValidacionException("El código debe tener el formato P-123 (máximo 20 caracteres).");
+            throw new ValidacionException("El código debe ser la letra P, un guion y números, por ejemplo P-123.");
         if (n.Length is < 3 or > 100)
             throw new ValidacionException("El nombre debe tener entre 3 y 100 caracteres.");
 
@@ -55,4 +59,10 @@ public sealed partial class PasajeroService
 
     [GeneratedRegex(@"^P-\d{1,18}$")]
     private static partial Regex FormatoCodigo();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Espacios();
+
+    [GeneratedRegex(@"^P\d{1,18}$")]
+    private static partial Regex SinGuion();
 }

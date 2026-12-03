@@ -14,6 +14,16 @@ public class PasajeroServiceTests
     }
 
     [Theory]
+    [InlineData("P - 123")]
+    [InlineData("p 123")]
+    [InlineData("P123")]
+    public void Normalizar_CodigoConEspaciosOSinGuion_SeCorrige(string codigo)
+    {
+        var (c, _) = PasajeroService.Normalizar(codigo, "Juan Pérez");
+        Assert.Equal("P-123", c);
+    }
+
+    [Theory]
     [InlineData("26", "Rosa Quispe")]
     [InlineData("P-", "Rosa Quispe")]
     [InlineData("P-26", "Ro")]
