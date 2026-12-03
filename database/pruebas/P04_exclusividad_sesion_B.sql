@@ -4,7 +4,7 @@
    queda en espera por el bloqueo UPDLOCK de A y, cuando A confirma,
    encuentra el asiento ocupado y recibe el conflicto controlado 50001.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 

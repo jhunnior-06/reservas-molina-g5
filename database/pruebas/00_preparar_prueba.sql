@@ -3,7 +3,7 @@
    Libera todos los asientos de la salida de prueba (bus B-03) y registra
    la disponibilidad inicial. Ejecutar como administrador (dbo).
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;

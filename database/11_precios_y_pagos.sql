@@ -10,7 +10,7 @@
    - cobro del saldo en boletería hasta 2 horas antes de la salida.
    Se puede ejecutar más de una vez sin errores.
 
-   En Azure: conéctese a la base IS382_Grupo5_Molina (no a master) y
+   En Azure: conéctese a la base SistemaReservasMolina (no a master) y
    ejecute el script completo (F5).
    ===================================================================== */
 SET NOCOUNT ON;

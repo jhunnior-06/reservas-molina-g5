@@ -15,7 +15,7 @@
        sp_set_session_context N'usuario' (solo lectura). Los procedimientos
        usan COALESCE(SESSION_CONTEXT(N'usuario'), USER_NAME()).
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;   -- obligatorio: hay un índice filtrado en DetalleReserva

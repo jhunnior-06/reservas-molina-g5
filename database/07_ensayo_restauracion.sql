@@ -9,7 +9,7 @@
    5. Compara reservas, cupos y eventos, y muestra los tiempos.
 
    Si el script se interrumpe, vuelva a poner la base en línea con:
-       ALTER DATABASE IS382_Grupo5_Molina SET ONLINE;
+       ALTER DATABASE SistemaReservasMolina SET ONLINE;
    ===================================================================== */
 USE master;
 GO
@@ -27,7 +27,7 @@ DECLARE @Inicio       datetime2(3) = SYSDATETIME(),
         @FinRestauracion datetime2(3), @FinTotal datetime2(3);
 
 -- 1. Simular la falla
-ALTER DATABASE IS382_Grupo5_Molina SET OFFLINE WITH ROLLBACK IMMEDIATE;
+ALTER DATABASE SistemaReservasMolina SET OFFLINE WITH ROLLBACK IMMEDIATE;
 
 -- 2. Último respaldo completo y su último diferencial
 SELECT TOP (1) @Completo = mf.physical_device_name,
@@ -35,52 +35,52 @@ SELECT TOP (1) @Completo = mf.physical_device_name,
                @BaseLsn = bs.checkpoint_lsn
 FROM msdb.dbo.backupset AS bs
 JOIN msdb.dbo.backupmediafamily AS mf ON mf.media_set_id = bs.media_set_id
-WHERE bs.database_name = N'IS382_Grupo5_Molina' AND bs.type = 'D'
+WHERE bs.database_name = N'SistemaReservasMolina' AND bs.type = 'D'
 ORDER BY bs.backup_finish_date DESC;
 
 SELECT TOP (1) @Diferencial = mf.physical_device_name,
                @FinDiferencial = bs.backup_finish_date
 FROM msdb.dbo.backupset AS bs
 JOIN msdb.dbo.backupmediafamily AS mf ON mf.media_set_id = bs.media_set_id
-WHERE bs.database_name = N'IS382_Grupo5_Molina' AND bs.type = 'I'
+WHERE bs.database_name = N'SistemaReservasMolina' AND bs.type = 'I'
   AND bs.differential_base_lsn = @BaseLsn
 ORDER BY bs.backup_finish_date DESC;
 
 IF @Completo IS NULL
 BEGIN
-    ALTER DATABASE IS382_Grupo5_Molina SET ONLINE;
+    ALTER DATABASE SistemaReservasMolina SET ONLINE;
     THROW 50100, N'No hay respaldos completos registrados. Ejecute primero el script 05.', 1;
 END;
 
 -- 3. Restaurar en una base de prueba
-IF DB_ID(N'IS382_Grupo5_Molina_Prueba') IS NOT NULL
+IF DB_ID(N'SistemaReservasMolina_Prueba') IS NOT NULL
 BEGIN
-    ALTER DATABASE IS382_Grupo5_Molina_Prueba SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE IS382_Grupo5_Molina_Prueba;
+    ALTER DATABASE SistemaReservasMolina_Prueba SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE SistemaReservasMolina_Prueba;
 END;
 
-SET @Mdf = @RutaDatos + N'IS382_Grupo5_Molina_Prueba.mdf';
-SET @Ldf = @RutaLog   + N'IS382_Grupo5_Molina_Prueba_log.ldf';
+SET @Mdf = @RutaDatos + N'SistemaReservasMolina_Prueba.mdf';
+SET @Ldf = @RutaLog   + N'SistemaReservasMolina_Prueba_log.ldf';
 
-RESTORE DATABASE IS382_Grupo5_Molina_Prueba
+RESTORE DATABASE SistemaReservasMolina_Prueba
     FROM DISK = @Completo
-    WITH MOVE N'IS382_Grupo5_Molina'     TO @Mdf,
-         MOVE N'IS382_Grupo5_Molina_log' TO @Ldf,
+    WITH MOVE N'SistemaReservasMolina'     TO @Mdf,
+         MOVE N'SistemaReservasMolina_log' TO @Ldf,
          CHECKSUM, NORECOVERY, STATS = 25;
 
 IF @Diferencial IS NOT NULL
-    RESTORE DATABASE IS382_Grupo5_Molina_Prueba
+    RESTORE DATABASE SistemaReservasMolina_Prueba
         FROM DISK = @Diferencial
         WITH CHECKSUM, NORECOVERY, STATS = 25;
 
-RESTORE DATABASE IS382_Grupo5_Molina_Prueba WITH RECOVERY;
+RESTORE DATABASE SistemaReservasMolina_Prueba WITH RECOVERY;
 SET @FinRestauracion = SYSDATETIME();
 
 -- 4. Integridad de la copia restaurada y vuelta en línea de la original
-DBCC CHECKDB (N'IS382_Grupo5_Molina_Prueba') WITH NO_INFOMSGS;
+DBCC CHECKDB (N'SistemaReservasMolina_Prueba') WITH NO_INFOMSGS;
 SET @FinTotal = SYSDATETIME();
 
-ALTER DATABASE IS382_Grupo5_Molina SET ONLINE;
+ALTER DATABASE SistemaReservasMolina SET ONLINE;
 
 INSERT #Ensayo VALUES
     ('RespaldoCompleto',       @Completo),
@@ -96,20 +96,20 @@ GO
 SELECT Clave, Valor FROM #Ensayo ORDER BY Clave;
 
 SELECT 'Reservas' AS Objeto,
-       (SELECT COUNT(*) FROM IS382_Grupo5_Molina.venta.Reserva)               AS Original,
-       (SELECT COUNT(*) FROM IS382_Grupo5_Molina_Prueba.venta.Reserva)        AS Restaurada
+       (SELECT COUNT(*) FROM SistemaReservasMolina.venta.Reserva)               AS Original,
+       (SELECT COUNT(*) FROM SistemaReservasMolina_Prueba.venta.Reserva)        AS Restaurada
 UNION ALL
 SELECT 'Cupos (AsientoSalida)',
-       (SELECT COUNT(*) FROM IS382_Grupo5_Molina.venta.AsientoSalida),
-       (SELECT COUNT(*) FROM IS382_Grupo5_Molina_Prueba.venta.AsientoSalida)
+       (SELECT COUNT(*) FROM SistemaReservasMolina.venta.AsientoSalida),
+       (SELECT COUNT(*) FROM SistemaReservasMolina_Prueba.venta.AsientoSalida)
 UNION ALL
 SELECT 'Ocupaciones activas',
-       (SELECT COUNT(*) FROM IS382_Grupo5_Molina.venta.DetalleReserva WHERE LiberadaUtc IS NULL),
-       (SELECT COUNT(*) FROM IS382_Grupo5_Molina_Prueba.venta.DetalleReserva WHERE LiberadaUtc IS NULL)
+       (SELECT COUNT(*) FROM SistemaReservasMolina.venta.DetalleReserva WHERE LiberadaUtc IS NULL),
+       (SELECT COUNT(*) FROM SistemaReservasMolina_Prueba.venta.DetalleReserva WHERE LiberadaUtc IS NULL)
 UNION ALL
 SELECT 'Eventos de auditoría',
-       (SELECT COUNT(*) FROM IS382_Grupo5_Molina.aud.EventoReserva),
-       (SELECT COUNT(*) FROM IS382_Grupo5_Molina_Prueba.aud.EventoReserva);
+       (SELECT COUNT(*) FROM SistemaReservasMolina.aud.EventoReserva),
+       (SELECT COUNT(*) FROM SistemaReservasMolina_Prueba.aud.EventoReserva);
 -- Las diferencias corresponden a cambios hechos DESPUÉS del punto recuperado
 -- (en el modelo simple esa pérdida es como máximo de 4 horas: el RPO).
 GO

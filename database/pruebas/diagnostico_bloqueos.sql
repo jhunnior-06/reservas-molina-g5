@@ -3,7 +3,7 @@
    Ejecutar la sección que corresponda mientras las sesiones A y B
    están en curso.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 
 -- 1. ¿Quién espera a quién? (P-06 y P-07 con orden fijo)

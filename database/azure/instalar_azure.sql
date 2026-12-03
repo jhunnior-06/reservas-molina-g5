@@ -7,7 +7,7 @@
    modelo de recuperación (Azure SQL no los admite).
 
    Pasos:
-   1. Cree en Azure la base IS382_Grupo5_Molina (Azure SQL Database).
+   1. Cree en Azure la base SistemaReservasMolina (Azure SQL Database).
    2. Conéctese a ESA base con SSMS o Azure Data Studio (no a master).
    3. Cambie las contraseñas de la sección 09 (al final del script).
    4. Ejecute el script completo (F5).
@@ -259,7 +259,7 @@ VALUES ('MINUTOS_RETENCION',   10, N'Minutos que dura una retención antes de ve
        ('HORAS_LIMITE_SALDO',   2, N'Horas antes de la salida hasta las que se puede pagar el saldo en boletería.');
 GO
 
-PRINT N'Script 01 completado: base IS382_Grupo5_Molina creada.';
+PRINT N'Script 01 completado: base SistemaReservasMolina creada.';
 GO
 
 /* #####################################################################
@@ -1618,7 +1618,7 @@ BEGIN
         IF SUSER_ID(@Usuario) IS NULL
             SET @Sql = N'CREATE LOGIN ' + QUOTENAME(@Usuario)
                      + N' WITH PASSWORD = N' + QUOTENAME(@Clave, '''')
-                     + N', DEFAULT_DATABASE = IS382_Grupo5_Molina, CHECK_POLICY = ON;';
+                     + N', DEFAULT_DATABASE = SistemaReservasMolina, CHECK_POLICY = ON;';
         ELSE
             SET @Sql = N'ALTER LOGIN ' + QUOTENAME(@Usuario)
                      + N' WITH PASSWORD = N' + QUOTENAME(@Clave, '''') + N';';

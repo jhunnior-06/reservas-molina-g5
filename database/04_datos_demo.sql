@@ -3,7 +3,7 @@
    Script 04: datos de demostración (todos ficticios, salvo las agencias
    públicas de la empresa en Huamanga)
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;

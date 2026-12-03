@@ -14,12 +14,12 @@ SET NOCOUNT ON;
 DECLARE @Carpeta nvarchar(260) = N'C:\RespaldosIS382\',
         @Archivo nvarchar(400);
 
-SET @Archivo = @Carpeta + N'IS382_Grupo5_Molina_COMPLETO_'
+SET @Archivo = @Carpeta + N'SistemaReservasMolina_COMPLETO_'
              + FORMAT(SYSDATETIME(), 'yyyyMMdd_HHmmss') + N'.bak';
 
-BACKUP DATABASE IS382_Grupo5_Molina
+BACKUP DATABASE SistemaReservasMolina
     TO DISK = @Archivo
-    WITH CHECKSUM, INIT, NAME = N'IS382_Grupo5_Molina – respaldo completo', STATS = 25;
+    WITH CHECKSUM, INIT, NAME = N'SistemaReservasMolina – respaldo completo', STATS = 25;
 
 RESTORE VERIFYONLY FROM DISK = @Archivo WITH CHECKSUM;
 

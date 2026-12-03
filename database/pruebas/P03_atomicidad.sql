@@ -5,7 +5,7 @@
    sigue libre; no aumenta el número de cabeceras ni de detalles.
    Requisito previo: ejecutar P-04 (el asiento 12 queda ocupado).
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 

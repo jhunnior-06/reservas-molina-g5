@@ -28,7 +28,7 @@ Las cadenas de conexión se guardan con *user-secrets*, así que no quedan en el
 
 ```powershell
 cd src/ReservasMolina.Web
-$base = "Server=localhost\SQLEXPRESS;Database=IS382_Grupo5_Molina;Encrypt=True;TrustServerCertificate=True"
+$base = "Server=localhost\SQLEXPRESS;Database=SistemaReservasMolina;Encrypt=True;TrustServerCertificate=True"
 dotnet user-secrets set "ConnectionStrings:Autenticacion" "$base;User Id=app_auth;Password=SU_CLAVE"
 dotnet user-secrets set "ConnectionStrings:Boleteria"     "$base;User Id=app_boleteria;Password=SU_CLAVE"
 dotnet user-secrets set "ConnectionStrings:Web"           "$base;User Id=app_web;Password=SU_CLAVE"
@@ -56,7 +56,7 @@ Copie el resultado y ejecute en SSMS:
 
 ## 4. Base de datos en Azure SQL
 
-1. En el portal de Azure, cree un **SQL Database** llamado `IS382_Grupo5_Molina`. Si está disponible, use la oferta gratuita (*free offer*). Cree un servidor nuevo con autenticación SQL.
+1. En el portal de Azure, cree un **SQL Database** llamado `SistemaReservasMolina`. Si está disponible, use la oferta gratuita (*free offer*). Cree un servidor nuevo con autenticación SQL.
 
    Notas de la suscripción Azure for Students usada en el proyecto:
    - Solo admite ciertas regiones (directiva *Allowed resource deployment regions*); se consultan en **Directiva → Tareas**. Una región fuera de la lista da el error `RequestDisallowedByAzure`.
@@ -64,13 +64,13 @@ Copie el resultado y ejecute en SSMS:
    - La oferta gratuita no está disponible en **Chile Central** (`ProvisioningDisabled`). Allí se usó el nivel **Básico (5 DTU, 1 GB)**, unos USD 6.86 al mes que se descuentan del crédito de estudiante, sin tarjeta.
    - Servidor del proyecto: `molina-g5-briam.database.windows.net` (Chile Central).
 2. En el servidor, vaya a **Redes**: agregue su IP para conectarse con SSMS. Para que Vercel pueda conectarse, agregue la regla `0.0.0.0 – 255.255.255.255`; es un riesgo documentado en `docs/arquitectura.md`, así que retírela después de la defensa.
-3. En SSMS, conéctese a `<servidor>.database.windows.net` **seleccionando la base** `IS382_Grupo5_Molina` (Opciones → Conectar a la base de datos).
+3. En SSMS, conéctese a `<servidor>.database.windows.net` **seleccionando la base** `SistemaReservasMolina` (Opciones → Conectar a la base de datos).
 4. Abra `database/azure/instalar_azure.sql`, cambie las contraseñas de la sección 09 y ejecútelo completo.
 
 Cadena de conexión para Azure (una por usuario):
 
 ```
-Server=tcp:<servidor>.database.windows.net,1433;Database=IS382_Grupo5_Molina;User ID=app_web;Password=<clave>;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;
+Server=tcp:<servidor>.database.windows.net,1433;Database=SistemaReservasMolina;User ID=app_web;Password=<clave>;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;
 ```
 
 ## 5. Despliegue en Vercel

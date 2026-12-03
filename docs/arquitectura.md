@@ -13,7 +13,7 @@ Es una arquitectura **web de tres capas** con despliegue **híbrido**:
 | Presentación | `ReservasMolina.Web` (ASP.NET Core Razor Pages) | Pantallas, inicio de sesión, autorización por perfil y mensajes al usuario |
 | Lógica de negocio | `ReservasMolina.Core` | Validaciones, casos de uso, reintento ante el error 1205 y escenarios del laboratorio |
 | Acceso a datos | `ReservasMolina.Data` (ADO.NET, `Microsoft.Data.SqlClient`) | Conexión por perfil, `SESSION_CONTEXT`, llamadas a vistas y procedimientos, y traducción de errores |
-| Datos | SQL Server: `IS382_Grupo5_Molina` | Integridad, transacciones, bloqueos, seguridad y auditoría |
+| Datos | SQL Server: `SistemaReservasMolina` | Integridad, transacciones, bloqueos, seguridad y auditoría |
 
 Las reglas críticas viven en SQL Server: el asiento único, los bloqueos en orden fijo, el "todo o nada" y la auditoría.
 Así se cumplen con cualquier cliente, sea la web, SSMS u otra aplicación.
@@ -29,7 +29,7 @@ flowchart LR
         P[Presentación<br/>Razor Pages] --> N[Lógica de negocio<br/>Core]
         N --> D[Acceso a datos<br/>ADO.NET]
     end
-    D -- TDS cifrado, usuario SQL por perfil --> S[(SQL Server<br/>IS382_Grupo5_Molina<br/>cat · venta · aud · seg · lab)]
+    D -- TDS cifrado, usuario SQL por perfil --> S[(SQL Server<br/>SistemaReservasMolina<br/>cat · venta · aud · seg · lab)]
     S --> A[(Archivos MDF / LDF<br/>y copias de respaldo)]
 ```
 
@@ -44,11 +44,11 @@ flowchart TB
         C[Contenedor Docker<br/>aspnet:10.0<br/>ReservasMolina.Web]
     end
     subgraph Azure[Microsoft Azure]
-        SQ[(Azure SQL Database<br/>IS382_Grupo5_Molina)]
+        SQ[(Azure SQL Database<br/>SistemaReservasMolina)]
     end
     subgraph Lab[Laboratorio local · Windows]
         SSMS[SSMS + scripts de prueba]
-        EX[(SQL Server Express<br/>IS382_Grupo5_Molina)]
+        EX[(SQL Server Express<br/>SistemaReservasMolina)]
         BK[(Disco de respaldos<br/>C:\RespaldosIS382)]
         TS[Programador de tareas<br/>expiración y respaldos]
     end

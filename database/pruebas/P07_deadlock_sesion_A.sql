@@ -8,7 +8,7 @@
                              P07_deadlock_sesion_B_orden_fijo.sql
    Al final se hace ROLLBACK: el ensayo no deja reservas.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 

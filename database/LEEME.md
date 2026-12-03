@@ -9,7 +9,7 @@ Los nombres de tablas, procedimientos y pruebas coinciden con el informe final.
 
 | Script | Qué hace |
 |---|---|
-| `01_crear_base.sql` | Crea la base `IS382_Grupo5_Molina`, los esquemas `cat`, `venta` y `aud`, las tablas, las restricciones y los índices (incluido el índice único filtrado). **Si la base ya existe, la borra y la vuelve a crear.** |
+| `01_crear_base.sql` | Crea la base `SistemaReservasMolina`, los esquemas `cat`, `venta` y `aud`, las tablas, las restricciones y los índices (incluido el índice único filtrado). **Si la base ya existe, la borra y la vuelve a crear.** |
 | `02_programacion_servidor.sql` | Vistas, función `fn_TiempoRestante`, procedimientos almacenados y trigger de auditoría. |
 | `03_seguridad.sql` | Roles `rol_boleteria`, `rol_web` y `rol_supervision`, los permisos de cada uno y los usuarios de laboratorio `u_boleteria`, `u_web`, `u_web2` y `u_supervisor`. |
 | `04_datos_demo.sql` | Terminales, rutas, buses con su croquis de 40 asientos, pasajeros ficticios, dos salidas (la del bus B-07 queda reservada para el laboratorio de la web) y los usuarios de demostración de la web. |
@@ -71,7 +71,7 @@ Antes de usarlas, revise:
 
 `10_registro_clientes.sql` agrega la creación de cuentas desde la web y la página **Mis datos**
 a una base que ya está instalada (local o Azure). Se puede ejecutar más de una vez. En Azure,
-conéctese a la base `IS382_Grupo5_Molina` (no a `master`) y pulse F5. Las instalaciones nuevas
+conéctese a la base `SistemaReservasMolina` (no a `master`) y pulse F5. Las instalaciones nuevas
 ya lo incluyen en los scripts 01, 02 y 03.
 
 ## Actualización: precio del pasaje y pago con adelanto
@@ -79,5 +79,5 @@ ya lo incluyen en los scripts 01, 02 y 03.
 `11_precios_y_pagos.sql` agrega el precio por piso de cada salida, el total y lo pagado de cada
 reserva, el estado **SEPARADA** (asiento asegurado con un adelanto del 30 %), la tabla `venta.Pago` y
 el cobro del saldo en boletería (`venta.usp_PagarSaldo`) hasta 2 horas antes de la salida. Los pagos
-son simulados. Se puede ejecutar más de una vez; en Azure, conéctese a `IS382_Grupo5_Molina` y pulse
+son simulados. Se puede ejecutar más de una vez; en Azure, conéctese a `SistemaReservasMolina` y pulse
 F5. Las instalaciones nuevas ya lo incluyen en los scripts 01 a 04.

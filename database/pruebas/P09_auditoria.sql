@@ -3,7 +3,7 @@
    a) Una transacción revertida no deja eventos de auditoría.
    b) Una reserva confirmada deja sus eventos con actor y fecha.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 

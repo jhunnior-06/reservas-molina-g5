@@ -8,7 +8,7 @@
    procedimientos para crear la cuenta y editar "Mis datos", y da los
    permisos a los roles. Se puede ejecutar más de una vez sin errores.
 
-   En Azure: conéctese a la base IS382_Grupo5_Molina (no a master) y
+   En Azure: conéctese a la base SistemaReservasMolina (no a master) y
    ejecute el script completo (F5).
    ===================================================================== */
 SET NOCOUNT ON;

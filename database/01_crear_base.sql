@@ -11,24 +11,24 @@
 USE master;
 GO
 
-IF DB_ID(N'IS382_Grupo5_Molina') IS NOT NULL
+IF DB_ID(N'SistemaReservasMolina') IS NOT NULL
 BEGIN
-    ALTER DATABASE IS382_Grupo5_Molina SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE IS382_Grupo5_Molina;
+    ALTER DATABASE SistemaReservasMolina SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE SistemaReservasMolina;
 END;
 GO
 
-CREATE DATABASE IS382_Grupo5_Molina;
+CREATE DATABASE SistemaReservasMolina;
 GO
 
 -- Modelo de recuperación simple (política de respaldo del piloto) y
 -- READ COMMITTED basado en bloqueos para las demostraciones de aislamiento.
-ALTER DATABASE IS382_Grupo5_Molina SET RECOVERY SIMPLE;
-ALTER DATABASE IS382_Grupo5_Molina SET READ_COMMITTED_SNAPSHOT OFF;
-ALTER DATABASE IS382_Grupo5_Molina SET ALLOW_SNAPSHOT_ISOLATION OFF;
+ALTER DATABASE SistemaReservasMolina SET RECOVERY SIMPLE;
+ALTER DATABASE SistemaReservasMolina SET READ_COMMITTED_SNAPSHOT OFF;
+ALTER DATABASE SistemaReservasMolina SET ALLOW_SNAPSHOT_ISOLATION OFF;
 GO
 
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
@@ -257,5 +257,5 @@ VALUES ('MINUTOS_RETENCION',   10, N'Minutos que dura una retención antes de ve
        ('HORAS_LIMITE_SALDO',   2, N'Horas antes de la salida hasta las que se puede pagar el saldo en boletería.');
 GO
 
-PRINT N'Script 01 completado: base IS382_Grupo5_Molina creada.';
+PRINT N'Script 01 completado: base SistemaReservasMolina creada.';
 GO

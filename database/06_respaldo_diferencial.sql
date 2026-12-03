@@ -11,12 +11,12 @@ SET NOCOUNT ON;
 DECLARE @Carpeta nvarchar(260) = N'C:\RespaldosIS382\',
         @Archivo nvarchar(400);
 
-SET @Archivo = @Carpeta + N'IS382_Grupo5_Molina_DIFERENCIAL_'
+SET @Archivo = @Carpeta + N'SistemaReservasMolina_DIFERENCIAL_'
              + FORMAT(SYSDATETIME(), 'yyyyMMdd_HHmmss') + N'.bak';
 
-BACKUP DATABASE IS382_Grupo5_Molina
+BACKUP DATABASE SistemaReservasMolina
     TO DISK = @Archivo
-    WITH DIFFERENTIAL, CHECKSUM, INIT, NAME = N'IS382_Grupo5_Molina – respaldo diferencial', STATS = 25;
+    WITH DIFFERENTIAL, CHECKSUM, INIT, NAME = N'SistemaReservasMolina – respaldo diferencial', STATS = 25;
 
 RESTORE VERIFYONLY FROM DISK = @Archivo WITH CHECKSUM;
 

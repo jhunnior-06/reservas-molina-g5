@@ -3,7 +3,7 @@
    Cada intento se ejecuta con EXECUTE AS USER y se anota si fue
    permitido o denegado. Al final se muestra la tabla de resultados.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 

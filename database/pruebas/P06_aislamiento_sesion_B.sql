@@ -2,7 +2,7 @@
    P-06 Aislamiento (Escenario 1) – SESIÓN B
    Ejecute cada paso por separado (seleccione el bloque y pulse F5).
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 
 /* ---- Paso 1: lectura con READ UNCOMMITTED (lectura sucia) ---- */

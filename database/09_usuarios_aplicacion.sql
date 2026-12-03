@@ -21,7 +21,7 @@
    Requisito local: autenticación "SQL Server y Windows" habilitada en la
    instancia (Propiedades del servidor > Seguridad) y reinicio del servicio.
    ===================================================================== */
-USE IS382_Grupo5_Molina;   -- en Azure SQL, quite esta línea y conéctese a la base
+USE SistemaReservasMolina;   -- en Azure SQL, quite esta línea y conéctese a la base
 GO
 SET NOCOUNT ON;
 
@@ -59,7 +59,7 @@ BEGIN
         IF SUSER_ID(@Usuario) IS NULL
             SET @Sql = N'CREATE LOGIN ' + QUOTENAME(@Usuario)
                      + N' WITH PASSWORD = N' + QUOTENAME(@Clave, '''')
-                     + N', DEFAULT_DATABASE = IS382_Grupo5_Molina, CHECK_POLICY = ON;';
+                     + N', DEFAULT_DATABASE = SistemaReservasMolina, CHECK_POLICY = ON;';
         ELSE
             SET @Sql = N'ALTER LOGIN ' + QUOTENAME(@Usuario)
                      + N' WITH PASSWORD = N' + QUOTENAME(@Clave, '''') + N';';

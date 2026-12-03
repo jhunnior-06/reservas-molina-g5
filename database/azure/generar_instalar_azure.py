@@ -18,7 +18,7 @@ ENCABEZADO = """/* =============================================================
    modelo de recuperación (Azure SQL no los admite).
 
    Pasos:
-   1. Cree en Azure la base IS382_Grupo5_Molina (Azure SQL Database).
+   1. Cree en Azure la base SistemaReservasMolina (Azure SQL Database).
    2. Conéctese a ESA base con SSMS o Azure Data Studio (no a master).
    3. Cambie las contraseñas de la sección 09 (al final del script).
    4. Ejecute el script completo (F5).

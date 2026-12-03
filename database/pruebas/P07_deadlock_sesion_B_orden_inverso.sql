@@ -7,7 +7,7 @@
    DEADLOCK_PRIORITY LOW hace que la víctima sea siempre B, para que el
    ensayo sea reproducible.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 SET DEADLOCK_PRIORITY LOW;

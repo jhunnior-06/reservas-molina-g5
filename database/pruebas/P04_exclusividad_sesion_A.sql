@@ -5,7 +5,7 @@
    P04_exclusividad_sesion_B.sql en otra ventana.
    Requisito previo: 00_preparar_prueba.sql
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 

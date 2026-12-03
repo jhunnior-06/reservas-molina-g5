@@ -8,7 +8,7 @@
    Para ver los planes reales active "Incluir plan de ejecución real"
    (Ctrl + M) antes de ejecutar la parte B.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -19,7 +19,7 @@ GO
    PARTE A – Mantenimiento
    ===================================================================== */
 -- Integridad
-DBCC CHECKDB (N'IS382_Grupo5_Molina') WITH NO_INFOMSGS;
+DBCC CHECKDB (N'SistemaReservasMolina') WITH NO_INFOMSGS;
 
 -- Tamaño de la base y de los archivos
 EXEC sp_spaceused;

@@ -4,7 +4,7 @@
    Resultado esperado: B espera a que A libere el asiento 12 (espera
    lineal, visible en diagnostico_bloqueos.sql) y termina SIN error 1205.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 SET DEADLOCK_PRIORITY LOW;

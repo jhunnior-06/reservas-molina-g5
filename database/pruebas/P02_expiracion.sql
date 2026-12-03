@@ -5,7 +5,7 @@
      a) la confirmación se rechaza (error 50003);
      b) el proceso de expiración libera el cupo.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 SET NOCOUNT ON;
 

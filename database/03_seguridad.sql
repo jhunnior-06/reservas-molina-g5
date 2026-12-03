@@ -6,7 +6,7 @@
    sobre las tablas. Por encadenamiento de propiedad (todo pertenece a dbo),
    los procedimientos pueden leer y escribir las tablas por ellos.
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 
 /* ---------------------------------------------------------------------
@@ -94,7 +94,7 @@ CREATE LOGIN [MI-PC\Boleteria]   FROM WINDOWS;
 CREATE LOGIN [MI-PC\WebDemo]     FROM WINDOWS;
 CREATE LOGIN [MI-PC\Supervision] FROM WINDOWS;
 GO
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 CREATE USER [MI-PC\Boleteria]   FOR LOGIN [MI-PC\Boleteria];
 CREATE USER [MI-PC\WebDemo]     FOR LOGIN [MI-PC\WebDemo];
 CREATE USER [MI-PC\Supervision] FOR LOGIN [MI-PC\Supervision];

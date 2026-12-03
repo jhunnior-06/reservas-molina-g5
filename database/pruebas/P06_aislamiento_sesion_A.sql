@@ -3,7 +3,7 @@
    Orden: 00_preparar_prueba → este script (paso 1) → sesión B →
           diagnóstico → este script (paso 3)
    ===================================================================== */
-USE IS382_Grupo5_Molina;
+USE SistemaReservasMolina;
 GO
 
 /* ---- Paso 1: venta en curso. Ejecute desde aquí hasta "FIN PASO 1". ---- */
