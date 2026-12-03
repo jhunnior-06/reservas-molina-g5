@@ -13,6 +13,28 @@
         }
         <form method="post">
             <partial name="_DatosPasajero" for="Formulario" />
+            @if (Model.EsNuevo)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h2 class="h6 mb-2">Asignar asiento <span class="text-muted small fw-normal">(opcional)</span></h2>
+                        <select asp-for="SalidaId" class="form-select mb-2" id="sel-salida">
+                            <option value="">Sin asiento por ahora</option>
+                            @foreach (var s in Model.Salidas)
+                            {
+                                <option value="@s.SalidaId">@s.Ruta · @HoraLima.Formatear(s.SaleUtc) · @s.Libres libres de @s.TotalAsientos</option>
+                            }
+                        </select>
+                        @if (Model.Salidas.Count == 0)
+                        {
+                            <p class="small text-muted mb-0">No hay salidas con asientos libres.</p>
+                        }
+                        <input type="hidden" asp-for="Asiento" id="asiento-elegido" />
+                        <div id="asientos-libres"></div>
+                        <p class="small mb-0 mt-2" id="resumen-asiento"></p>
+                    </div>
+                </div>
+            }
             <div class="mb-3">
                 <label asp-for="Formulario.Codigo" class="form-label">Código interno <span class="text-muted small">(opcional)</span></label>
                 <input asp-for="Formulario.Codigo" class="form-control" placeholder="Si lo deja vacío se genera solo, por ejemplo P-27" />
@@ -21,3 +43,62 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const salida = document.getElementById('sel-salida');
+            if (!salida) return;
+            const contenedor = document.getElementById('asientos-libres');
+            const oculto = document.getElementById('asiento-elegido');
+            const resumen = document.getElementById('resumen-asiento');
+
+            function elegir(boton, a) {
+                contenedor.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+                boton.classList.add('active');
+                oculto.value = a.numero;
+                resumen.textContent = 'Asiento ' + a.numero + ' (piso ' + a.piso + ', S/ ' + Number(a.precio).toFixed(2) +
+                    '). Al guardar se retiene y luego se cobra en Reservas.';
+            }
+
+            async function cargar() {
+                contenedor.innerHTML = '';
+                oculto.value = '';
+                resumen.textContent = '';
+                if (!salida.value) return;
+                contenedor.textContent = 'Cargando asientos libres…';
+                try {
+                    const r = await fetch('?handler=Asientos&salidaId=' + encodeURIComponent(salida.value));
+                    const asientos = r.ok ? await r.json() : [];
+                    contenedor.innerHTML = '';
+                    if (asientos.length === 0) { contenedor.textContent = 'Esta salida ya no tiene asientos libres.'; return; }
+                    [1, 2].forEach(piso => {
+                        const delPiso = asientos.filter(a => a.piso === piso);
+                        if (delPiso.length === 0) return;
+                        const titulo = document.createElement('div');
+                        titulo.className = 'small text-muted mt-2 mb-1';
+                        titulo.textContent = 'Piso ' + piso + ' · ' + delPiso.length + ' libres · S/ ' + Number(delPiso[0].precio).toFixed(2);
+                        contenedor.appendChild(titulo);
+                        const fila = document.createElement('div');
+                        fila.className = 'd-flex flex-wrap gap-1';
+                        delPiso.forEach(a => {
+                            const b = document.createElement('button');
+                            b.type = 'button';
+                            b.className = 'btn btn-sm btn-outline-primary';
+                            b.textContent = a.numero;
+                            b.title = 'Asiento ' + a.numero + ' · ' + a.tipo.toLowerCase();
+                            b.addEventListener('click', () => elegir(b, a));
+                            fila.appendChild(b);
+                        });
+                        contenedor.appendChild(fila);
+                    });
+                } catch {
+                    contenedor.textContent = 'No se pudieron cargar los asientos. Puede elegirlo después en Salidas.';
+                }
+            }
+
+            salida.addEventListener('change', cargar);
+            if (salida.value) cargar();
+        })();
+    </script>
+}
