@@ -1,5 +1,6 @@
 using System.Data;
 using ReservasMolina.Core.Abstracciones;
+using ReservasMolina.Core.Errores;
 using ReservasMolina.Core.Modelos;
 using ReservasMolina.Data.Infraestructura;
 
@@ -82,6 +83,59 @@ public sealed class ReservasRepositorio : IReservasRepositorio
             }
             return lista;
         });
+
+    public async Task<Boleto?> ObtenerBoletoAsync(long reservaId, CancellationToken ct)
+    {
+        try
+        {
+            return await Protegido.EjecutarAsync<Boleto?>(async () =>
+            {
+                await using var cn = await _fabrica.AbrirDelPerfilAsync(ct);
+                await using var cmd = Ejecutor.Procedimiento(cn, "venta.usp_ObtenerBoleto");
+                cmd.Agregar("@ReservaId", SqlDbType.BigInt, reservaId);
+
+                await using var r = await cmd.ExecuteReaderAsync(ct);
+                if (!await r.ReadAsync(ct))
+                    return null;
+
+                var id = Convert.ToInt64(r["ReservaId"]);
+                var origen = r.Texto("Origen");
+                var destino = r.Texto("Destino");
+                var sale = r.FechaUtc("SaleUtc");
+                var bus = r.Texto("Bus");
+                var servicio = r.Texto("Servicio");
+                var canal = r.Texto("Canal");
+                var estado = r.Texto("Estado");
+                var creadaPor = r.Texto("CreadaPor");
+                var creada = r.FechaUtc("CreadaUtc");
+                var vence = r.FechaUtc("VenceUtc");
+                var confirmada = r.FechaUtcONula("ConfirmadaUtc");
+                var total = r.Monto("MontoTotal");
+                var pagado = r.Monto("MontoPagado");
+                var saldo = r.Monto("Saldo");
+
+                var asientos = new List<AsientoBoleto>();
+                if (await r.NextResultAsync(ct))
+                {
+                    while (await r.ReadAsync(ct))
+                    {
+                        asientos.Add(new AsientoBoleto(
+                            Convert.ToInt16(r["NumeroAsiento"]), Convert.ToInt32(r["Piso"]), r.Texto("Tipo"),
+                            r.Texto("CodigoPasajero"), r.TextoONulo("NombrePasajero"), r.TextoONulo("DocumentoPasajero"),
+                            r.Monto("Precio")));
+                    }
+                }
+
+                return new Boleto(id, origen, destino, sale, bus, servicio, canal, estado, creadaPor, creada,
+                                  vence, confirmada, total, pagado, saldo, asientos);
+            });
+        }
+        catch (ReglaNegocioException ex) when (ex.Codigo == 50070)
+        {
+            // La reserva no existe o es de otro cliente: se trata igual que "no encontrada".
+            return null;
+        }
+    }
 
     public Task<int> ExpirarVencidasAsync(CancellationToken ct) =>
         Protegido.EjecutarAsync(async () =>

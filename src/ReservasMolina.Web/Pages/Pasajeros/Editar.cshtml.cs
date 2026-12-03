@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using ReservasMolina.Core.Modelos;
 using ReservasMolina.Core.Servicios;
 using ReservasMolina.Web.Infraestructura;
 
@@ -22,10 +23,19 @@ public class EditarModel : PaginaBase
     {
         if (id is null) return Page();
 
-        var pasajero = await _pasajeros.ObtenerAsync(id.Value, ct);
-        if (pasajero is null) return NotFound();
+        var p = await _pasajeros.ObtenerAsync(id.Value, ct);
+        if (p is null) return NotFound();
 
-        Formulario = new FormularioPasajero { Codigo = pasajero.Codigo, Nombre = pasajero.Nombre };
+        Formulario = new FormularioPasajero
+        {
+            Codigo = p.Codigo,
+            Apellidos = p.Apellidos ?? string.Empty,
+            Nombres = p.Nombres,
+            TipoDocumento = p.TipoDocumento ?? TiposDocumento.Dni,
+            NumeroDocumento = p.NumeroDocumento ?? string.Empty,
+            Telefono = p.Telefono,
+            FechaNacimiento = p.FechaNacimiento
+        };
         return Page();
     }
 
@@ -35,10 +45,11 @@ public class EditarModel : PaginaBase
 
         var resultado = await IntentarAsync(async () =>
         {
+            var datos = Formulario.ADatos();
             if (id is null)
-                await _pasajeros.CrearAsync(Formulario.Codigo, Formulario.Nombre, ct);
+                await _pasajeros.CrearAsync(datos, ct);
             else
-                await _pasajeros.EditarAsync(id.Value, Formulario.Codigo, Formulario.Nombre, ct);
+                await _pasajeros.EditarAsync(id.Value, datos, ct);
             Exito("Pasajero guardado.");
         });
         if (resultado is not null) return resultado;
@@ -54,12 +65,31 @@ public class EditarModel : PaginaBase
 
     public sealed class FormularioPasajero
     {
-        [Required(ErrorMessage = "Ingrese el código.")]
         [StringLength(20)]
-        public string Codigo { get; set; } = string.Empty;
+        public string? Codigo { get; set; }
 
-        [Required(ErrorMessage = "Ingrese el nombre.")]
-        [StringLength(100, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 100 caracteres.")]
-        public string Nombre { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Ingrese los apellidos.")]
+        [StringLength(100)]
+        public string Apellidos { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Ingrese los nombres.")]
+        [StringLength(100)]
+        public string Nombres { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Elija el tipo de documento.")]
+        public string TipoDocumento { get; set; } = TiposDocumento.Dni;
+
+        [Required(ErrorMessage = "Ingrese el número de documento.")]
+        [StringLength(15)]
+        public string NumeroDocumento { get; set; } = string.Empty;
+
+        [StringLength(20)]
+        public string? Telefono { get; set; }
+
+        [Required(ErrorMessage = "Ingrese la fecha de nacimiento.")]
+        public DateOnly? FechaNacimiento { get; set; }
+
+        public DatosPasajero ADatos() =>
+            new(Codigo, Apellidos, Nombres, TipoDocumento, NumeroDocumento, Telefono, FechaNacimiento ?? default);
     }
 }

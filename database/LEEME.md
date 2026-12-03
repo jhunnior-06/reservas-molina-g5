@@ -81,3 +81,14 @@ reserva, el estado **SEPARADA** (asiento asegurado con un adelanto del 30 %), la
 el cobro del saldo en boletería (`venta.usp_PagarSaldo`) hasta 2 horas antes de la salida. Los pagos
 son simulados. Se puede ejecutar más de una vez; en Azure, conéctese a `SistemaReservasMolina` y pulse
 F5. Las instalaciones nuevas ya lo incluyen en los scripts 01 a 04.
+
+## Actualización: datos del pasajero, boleto de viaje y asientos
+
+`12_boletos_y_asientos.sql` agrega a `cat.Pasajero` los apellidos, el tipo y número de documento
+(DNI, carné de extranjería o pasaporte, sin repetirse), el teléfono y la fecha de nacimiento (la edad
+se calcula). `venta.usp_GestionarPasajero` registra esos datos, genera el código `P-n` si no se indica
+y busca por código o por número de documento. También agrega `venta.usp_ObtenerBoleto` (boleto que la
+web muestra y permite descargar en PDF) y `venta.usp_ListarAsientosPasajeros` (en qué salida y asiento
+está cada pasajero, para Boletería). El cliente web solo ve el boleto de sus propias reservas y sin el
+nombre ni el documento de los pasajeros. Se puede ejecutar más de una vez. En Azure, conéctese a
+`SistemaReservasMolina` y pulse F5. **Ejecútelo antes de publicar la versión de la aplicación que lo usa.**

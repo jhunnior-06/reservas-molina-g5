@@ -1,0 +1,122 @@
+@page "{id:long}"
+@model ReservasMolina.Web.Pages.Reservas.BoletoModel
+@{
+    var b = Model.Boleto!;
+    var esBoleteria = User.IsInRole(nameof(Perfil.Boleteria));
+    ViewData["Title"] = $"Boleto de la reserva {b.ReservaId}";
+    var (claseEstado, textoEstado) = b.Estado switch
+    {
+        "CONFIRMADA" => ("text-bg-success", "Pagado"),
+        "SEPARADA" => ("text-bg-primary", "Separado · saldo pendiente"),
+        "RETENIDA" => ("text-bg-warning", "Pendiente de pago"),
+        "CANCELADA" => ("text-bg-secondary", "Cancelado"),
+        "EXPIRADA" => ("text-bg-secondary", "Expirado"),
+        _ => ("text-bg-light", b.Estado)
+    };
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-imprimir">
+    <a asp-page="./Index" class="small">&larr; Volver a @(esBoleteria ? "reservas" : "mis reservas")</a>
+    <div class="d-flex gap-2">
+        @if (b.EsValido)
+        {
+            <button type="button" class="btn btn-primary" id="btn-pdf" data-archivo="Boleto-Molina-@(b.ReservaId).pdf">Descargar PDF</button>
+            <button type="button" class="btn btn-outline-primary" id="btn-imprimir">Imprimir</button>
+        }
+    </div>
+</div>
+
+@if (!b.EsValido)
+{
+    <div class="alert alert-warning no-imprimir">
+        Esta reserva no tiene boleto válido. El boleto se puede descargar cuando la reserva está pagada o separada con adelanto.
+    </div>
+}
+
+<div class="boleto mx-auto" id="boleto">
+    <div class="boleto-cabecera">
+        <div>
+            <div class="boleto-marca">Expreso Molina</div>
+            <div class="small">Huamanga · Ayacucho</div>
+        </div>
+        <div class="text-end">
+            <div class="small text-uppercase">Boleto de viaje</div>
+            <div class="boleto-numero">N.º @b.ReservaId.ToString("D6")</div>
+        </div>
+    </div>
+
+    <div class="boleto-cuerpo">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <div class="boleto-ruta">@b.Origen &rarr; @b.Destino</div>
+                <div class="text-muted">Salida: <strong>@HoraLima.Formatear(b.SaleUtc)</strong> (hora de Lima)</div>
+                <div class="text-muted small">Bus @b.Bus · Servicio @b.Servicio.ToLowerInvariant()</div>
+            </div>
+            <span class="badge @claseEstado fs-6">@textoEstado</span>
+        </div>
+
+        <table class="table table-sm align-middle mb-3">
+            <thead>
+                <tr><th>Asiento</th><th>Piso</th><th>Tipo</th><th>Pasajero</th><th>Documento</th><th class="text-end">Precio</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in b.Asientos)
+                {
+                    <tr>
+                        <td><span class="boleto-asiento">@a.Numero</span></td>
+                        <td>@a.Piso</td>
+                        <td>@a.Tipo.ToLowerInvariant()</td>
+                        <td>@(a.NombrePasajero ?? a.CodigoPasajero)<br /><small class="text-muted">@a.CodigoPasajero</small></td>
+                        <td>@(a.DocumentoPasajero ?? "—")</td>
+                        <td class="text-end text-nowrap">@Moneda.Soles(a.Precio)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="row g-2 small">
+            <div class="col-6">
+                <div>Total: <strong>@Moneda.Soles(b.MontoTotal)</strong></div>
+                <div>Pagado: <strong>@Moneda.Soles(b.MontoPagado)</strong></div>
+                @if (b.Estado == "SEPARADA")
+                {
+                    <div class="text-danger">Saldo: <strong>@Moneda.Soles(b.Saldo)</strong>, pagar en boletería hasta el @HoraLima.Formatear(b.VenceUtc)</div>
+                }
+            </div>
+            <div class="col-6 text-end">
+                <div>Canal: @(b.Canal == "WEB" ? "Web" : "Boletería")</div>
+                <div>Emitido: @HoraLima.Formatear(b.ConfirmadaUtc ?? b.CreadaUtc)</div>
+                @if (esBoleteria) { <div>Registrado por: @b.CreadaPor</div> }
+            </div>
+        </div>
+    </div>
+
+    <div class="boleto-pie">
+        Presente este boleto al abordar. Llegue 30 minutos antes de la salida.
+        Documento de demostración del proyecto IS-382; no es un comprobante electrónico de SUNAT.
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+    <script>
+        (function () {
+            var btnPdf = document.getElementById('btn-pdf');
+            var btnImprimir = document.getElementById('btn-imprimir');
+            if (btnImprimir) btnImprimir.addEventListener('click', function () { window.print(); });
+            if (!btnPdf) return;
+            btnPdf.addEventListener('click', function () {
+                // Si la librería no cargó, se usa el diálogo de impresión ("Guardar como PDF").
+                if (typeof html2pdf === 'undefined') { window.print(); return; }
+                btnPdf.disabled = true;
+                html2pdf().set({
+                    margin: 10,
+                    filename: btnPdf.dataset.archivo,
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+                    jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
+                }).from(document.getElementById('boleto')).save()
+                  .then(function () { btnPdf.disabled = false; }, function () { btnPdf.disabled = false; window.print(); });
+            });
+        })();
+    </script>
+}

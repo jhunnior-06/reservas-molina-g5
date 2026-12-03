@@ -34,6 +34,7 @@ public class PagosTests
         public Task<IReadOnlyList<ReservaResumen>> ListarAsync(int? salidaId, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<ReservaResumen>>([]);
         public Task<int> ExpirarVencidasAsync(CancellationToken ct) => Task.FromResult(0);
+        public Task<Boleto?> ObtenerBoletoAsync(long reservaId, CancellationToken ct) => Task.FromResult<Boleto?>(null);
     }
 
     private static (ReservaService Servicio, ReservasFalso Repo) Crear()

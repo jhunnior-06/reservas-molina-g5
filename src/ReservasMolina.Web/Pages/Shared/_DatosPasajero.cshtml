@@ -1,0 +1,41 @@
+@model ReservasMolina.Web.Pages.Pasajeros.EditarModel.FormularioPasajero
+@* Campos de datos del pasajero. Se usa en "Nuevo pasajero" y en el mapa de asientos (Boletería). *@
+<div class="row g-2 mb-2">
+    <div class="col-sm-6">
+        <label asp-for="Apellidos" class="form-label">Apellidos</label>
+        <input asp-for="Apellidos" class="form-control" data-obligatorio autocomplete="off" />
+        <span asp-validation-for="Apellidos" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Nombres" class="form-label">Nombres</label>
+        <input asp-for="Nombres" class="form-control" data-obligatorio autocomplete="off" />
+        <span asp-validation-for="Nombres" class="text-danger small"></span>
+    </div>
+</div>
+<div class="row g-2 mb-2">
+    <div class="col-sm-5">
+        <label asp-for="TipoDocumento" class="form-label">Tipo de documento</label>
+        <select asp-for="TipoDocumento" class="form-select">
+            @foreach (var t in TiposDocumento.Nombres)
+            {
+                <option value="@t.Key">@t.Value</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-7">
+        <label asp-for="NumeroDocumento" class="form-label">Número de documento</label>
+        <input asp-for="NumeroDocumento" class="form-control" data-obligatorio autocomplete="off" placeholder="DNI: 8 dígitos" />
+        <span asp-validation-for="NumeroDocumento" class="text-danger small"></span>
+    </div>
+</div>
+<div class="row g-2 mb-3">
+    <div class="col-sm-6">
+        <label asp-for="Telefono" class="form-label">Teléfono <span class="text-muted small">(opcional)</span></label>
+        <input asp-for="Telefono" class="form-control" type="tel" autocomplete="off" placeholder="987654321" />
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="FechaNacimiento" class="form-label">Fecha de nacimiento</label>
+        <input asp-for="FechaNacimiento" class="form-control" type="date" data-obligatorio />
+        <span asp-validation-for="FechaNacimiento" class="text-danger small"></span>
+    </div>
+</div>

@@ -46,6 +46,9 @@ public sealed class ReservaService
     public Task<IReadOnlyList<ReservaResumen>> ListarAsync(int? salidaId = null, CancellationToken ct = default) =>
         _reservas.ListarAsync(salidaId, ct);
 
+    public Task<Boleto?> ObtenerBoletoAsync(long reservaId, CancellationToken ct = default) =>
+        reservaId <= 0 ? Task.FromResult<Boleto?>(null) : _reservas.ObtenerBoletoAsync(reservaId, ct);
+
     /// <summary>Reglas que se comprueban antes de abrir una conexión.</summary>
     public static void Validar(SolicitudReserva solicitud)
     {

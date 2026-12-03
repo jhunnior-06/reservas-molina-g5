@@ -23,6 +23,27 @@ public class MapaModel : PaginaBase
 
     public IReadOnlyList<PasajeroOpcion> Pasajeros { get; private set; } = [];
 
+    /// <summary>Boletería ve a los pasajeros con nombre y documento para buscarlos por DNI.</summary>
+    public IReadOnlyList<Pasajero> PasajerosBoleteria { get; private set; } = [];
+
+    public bool EsBoleteria => User.IsInRole(nameof(Perfil.Boleteria));
+
+    /// <summary>"registrado" (se elige de la lista) o "nuevo" (Boletería llena sus datos).</summary>
+    [BindProperty]
+    public string Modo1 { get; set; } = ModoRegistrado;
+
+    [BindProperty]
+    public string Modo2 { get; set; } = ModoRegistrado;
+
+    [BindProperty]
+    public ReservasMolina.Web.Pages.Pasajeros.EditarModel.FormularioPasajero Nuevo1 { get; set; } = new();
+
+    [BindProperty]
+    public ReservasMolina.Web.Pages.Pasajeros.EditarModel.FormularioPasajero Nuevo2 { get; set; } = new();
+
+    public const string ModoRegistrado = "registrado";
+    public const string ModoNuevo = "nuevo";
+
     public string? MensajeError { get; private set; }
 
     [BindProperty]
@@ -39,14 +60,29 @@ public class MapaModel : PaginaBase
 
     public async Task<IActionResult> OnPostAsync(int id, CancellationToken ct)
     {
+        // Los datos de "pasajero nuevo" se validan en PasajeroService solo si se usan.
+        ModelState.Clear();
+
         var numeros = Asientos.Distinct().OrderBy(n => n).ToList();
-        var asientos = numeros
-            .Select((numero, i) => new AsientoSolicitado(numero, (i == 0 ? Pasajero1 : Pasajero2) ?? 0))
-            .ToList();
-        var solicitud = new SolicitudReserva(id, Pasajero1 ?? 0, asientos);
 
         ReservaCreada? creada = null;
-        var resultado = await IntentarAsync(async () => creada = await _reservas.CrearAsync(solicitud, ct));
+        var resultado = await IntentarAsync(async () =>
+        {
+            int? p1 = Pasajero1, p2 = Pasajero2;
+            if (EsBoleteria)
+            {
+                // Si la persona no estaba registrada, se registra (o se reutiliza si su documento ya existe).
+                if (numeros.Count >= 1 && Modo1 == ModoNuevo)
+                    p1 = await _pasajeros.ObtenerOCrearAsync(Nuevo1.ADatos(), ct);
+                if (numeros.Count >= 2 && Modo2 == ModoNuevo)
+                    p2 = await _pasajeros.ObtenerOCrearAsync(Nuevo2.ADatos(), ct);
+            }
+
+            var asientos = numeros
+                .Select((numero, i) => new AsientoSolicitado(numero, (i == 0 ? p1 : p2) ?? 0))
+                .ToList();
+            creada = await _reservas.CrearAsync(new SolicitudReserva(id, p1 ?? 0, asientos), ct);
+        });
         if (resultado is not null) return resultado;
 
         if (creada is not null)
@@ -66,7 +102,13 @@ public class MapaModel : PaginaBase
     {
         Mapa = await _salidas.ObtenerMapaAsync(id, ct);
         if (Mapa is null) return false;
-        Pasajeros = await _pasajeros.ListarOpcionesAsync(ct);
+        if (EsBoleteria)
+            PasajerosBoleteria = (await _pasajeros.ListarAsync(null, ct))
+                .Where(p => p.Activo)
+                .OrderBy(p => p.NombreCompleto, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+        else
+            Pasajeros = await _pasajeros.ListarOpcionesAsync(ct);
         return true;
     }
 }

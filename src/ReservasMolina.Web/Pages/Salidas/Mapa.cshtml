@@ -1,5 +1,6 @@
 @page "{id:int}"
 @model ReservasMolina.Web.Pages.Salidas.MapaModel
+@using ReservasMolina.Web.Pages.Salidas
 @{
     var mapa = Model.Mapa!;
     ViewData["Title"] = $"Salida #{mapa.Salida.SalidaId}";
@@ -82,26 +83,61 @@
                     <p class="mb-1">Asientos: <strong id="resumen-asientos">ninguno</strong></p>
                     <p class="mb-3">Total: <strong id="resumen-total">S/ 0.00</strong></p>
 
-                    <div class="mb-3">
-                        <label asp-for="Pasajero1" class="form-label">Pasajero del asiento de menor número</label>
-                        <select asp-for="Pasajero1" class="form-select" required>
-                            <option value="">Elija…</option>
-                            @foreach (var p in Model.Pasajeros)
+                    @for (var i = 1; i <= ReservaService.MaximoAsientos; i++)
+                    {
+                        var nombreSelect = i == 1 ? "Pasajero1" : "Pasajero2";
+                        var seleccionado = i == 1 ? Model.Pasajero1 : Model.Pasajero2;
+                        var modo = i == 1 ? Model.Modo1 : Model.Modo2;
+                        <div class="mb-3 bloque-pasajero" id="bloque-pasajero@(i)" hidden="@(i > 1)">
+                            <div class="fw-semibold mb-1">Pasajero del asiento <span class="num-asiento"></span></div>
+                            @if (Model.EsBoleteria)
                             {
-                                <option value="@p.PasajeroId">@p.Codigo</option>
+                                <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Pasajero registrado o nuevo">
+                                    <input type="radio" class="btn-check modo-pasajero" name="Modo@(i)" id="modo@(i)-reg"
+                                           value="@MapaModel.ModoRegistrado" checked="@(modo != MapaModel.ModoNuevo)" />
+                                    <label class="btn btn-outline-secondary" for="modo@(i)-reg">Ya registrado</label>
+                                    <input type="radio" class="btn-check modo-pasajero" name="Modo@(i)" id="modo@(i)-nuevo"
+                                           value="@MapaModel.ModoNuevo" checked="@(modo == MapaModel.ModoNuevo)" />
+                                    <label class="btn btn-outline-secondary" for="modo@(i)-nuevo">Pasajero nuevo</label>
+                                </div>
+                                <div class="parte-registrado">
+                                    <input type="search" class="form-control form-control-sm mb-1 buscar-pasajero"
+                                           placeholder="Buscar por DNI o apellidos" autocomplete="off" />
+                                    <select name="@nombreSelect" class="form-select sel-pasajero">
+                                        <option value="">Elija…</option>
+                                        @foreach (var p in Model.PasajerosBoleteria)
+                                        {
+                                            var documento = p.Documento ?? "sin documento";
+                                            var texto = $"{p.NombreCompleto} · {documento} · {p.Codigo}";
+                                            var buscar = $"{p.NumeroDocumento} {p.NombreCompleto} {p.Codigo}".ToLowerInvariant();
+                                            <option value="@p.PasajeroId" selected="@(seleccionado == p.PasajeroId)"
+                                                    data-buscar="@buscar">@texto</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="parte-nuevo" hidden>
+                                    @if (i == 1)
+                                    {
+                                        <partial name="_DatosPasajero" for="Nuevo1" />
+                                    }
+                                    else
+                                    {
+                                        <partial name="_DatosPasajero" for="Nuevo2" />
+                                    }
+                                </div>
                             }
-                        </select>
-                    </div>
-                    <div class="mb-3" id="bloque-pasajero2" hidden>
-                        <label asp-for="Pasajero2" class="form-label">Pasajero del segundo asiento</label>
-                        <select asp-for="Pasajero2" class="form-select">
-                            <option value="">Elija…</option>
-                            @foreach (var p in Model.Pasajeros)
+                            else
                             {
-                                <option value="@p.PasajeroId">@p.Codigo</option>
+                                <select name="@nombreSelect" class="form-select sel-pasajero">
+                                    <option value="">Elija…</option>
+                                    @foreach (var p in Model.Pasajeros)
+                                    {
+                                        <option value="@p.PasajeroId" selected="@(seleccionado == p.PasajeroId)">@p.Codigo</option>
+                                    }
+                                </select>
                             }
-                        </select>
-                    </div>
+                        </div>
+                    }
                     <button type="submit" class="btn btn-success w-100" id="btn-reservar" disabled>Retener asientos</button>
                 </div>
             </div>

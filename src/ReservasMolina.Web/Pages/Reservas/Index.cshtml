@@ -109,6 +109,10 @@ else
                                     <button type="submit" class="btn btn-sm btn-success">Cobrar saldo @Moneda.Soles(r.Saldo)</button>
                                 </form>
                             }
+                            @if (r.Estado is "CONFIRMADA" or "SEPARADA")
+                            {
+                                <a asp-page="./Boleto" asp-route-id="@r.ReservaId" class="btn btn-sm btn-outline-primary">Ver boleto</a>
+                            }
                         </td>
                     </tr>
                 }

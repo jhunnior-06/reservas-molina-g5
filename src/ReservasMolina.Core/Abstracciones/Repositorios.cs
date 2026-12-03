@@ -26,21 +26,28 @@ public interface IReservasRepositorio
     Task<IReadOnlyList<ReservaResumen>> ListarAsync(int? salidaId, CancellationToken ct);
 
     Task<int> ExpirarVencidasAsync(CancellationToken ct);
+
+    /// <summary>Boleto de una reserva. Devuelve null si la reserva no existe o no le pertenece.</summary>
+    Task<Boleto?> ObtenerBoletoAsync(long reservaId, CancellationToken ct);
 }
 
 public interface IPasajerosRepositorio
 {
     Task<IReadOnlyList<PasajeroOpcion>> ListarOpcionesAsync(CancellationToken ct);
 
-    Task<IReadOnlyList<Pasajero>> ListarAsync(string? codigo, CancellationToken ct);
+    /// <summary>Si <paramref name="buscar"/> tiene valor, filtra por código o por número de documento.</summary>
+    Task<IReadOnlyList<Pasajero>> ListarAsync(string? buscar, CancellationToken ct);
 
     Task<Pasajero?> ObtenerAsync(int pasajeroId, CancellationToken ct);
 
-    Task<int> CrearAsync(string codigo, string nombre, CancellationToken ct);
+    Task<int> CrearAsync(DatosPasajero datos, CancellationToken ct);
 
-    Task EditarAsync(int pasajeroId, string codigo, string nombre, CancellationToken ct);
+    Task EditarAsync(int pasajeroId, DatosPasajero datos, CancellationToken ct);
 
     Task DesactivarAsync(int pasajeroId, CancellationToken ct);
+
+    /// <summary>Asientos vigentes de los pasajeros en salidas que todavía no parten.</summary>
+    Task<IReadOnlyList<AsientoPasajero>> ListarAsientosAsync(CancellationToken ct);
 }
 
 public interface ISupervisionRepositorio

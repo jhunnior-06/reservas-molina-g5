@@ -4,7 +4,7 @@
     ViewData["Title"] = Model.EsNuevo ? "Nuevo pasajero" : "Editar pasajero";
 }
 <div class="row justify-content-center">
-    <div class="col-md-6">
+    <div class="col-md-7">
         <a asp-page="./Index" class="small">&larr; Volver a pasajeros</a>
         <h1 class="h3 mt-2">@ViewData["Title"]</h1>
         @if (Model.MensajeError is not null)
@@ -12,15 +12,10 @@
             <div class="alert alert-danger">@Model.MensajeError</div>
         }
         <form method="post">
+            <partial name="_DatosPasajero" for="Formulario" />
             <div class="mb-3">
-                <label asp-for="Formulario.Codigo" class="form-label">Código</label>
-                <input asp-for="Formulario.Codigo" class="form-control" placeholder="Ejemplo: P-26" />
-                <span asp-validation-for="Formulario.Codigo" class="text-danger small"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Formulario.Nombre" class="form-label">Nombre completo</label>
-                <input asp-for="Formulario.Nombre" class="form-control" />
-                <span asp-validation-for="Formulario.Nombre" class="text-danger small"></span>
+                <label asp-for="Formulario.Codigo" class="form-label">Código interno <span class="text-muted small">(opcional)</span></label>
+                <input asp-for="Formulario.Codigo" class="form-control" placeholder="Si lo deja vacío se genera solo, por ejemplo P-27" />
             </div>
             <button type="submit" class="btn btn-primary">Guardar</button>
         </form>

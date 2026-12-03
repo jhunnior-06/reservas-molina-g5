@@ -42,3 +42,30 @@ public sealed record ReservaResumen(
     /// <summary>Separada con adelanto y todavía dentro del plazo para pagar el saldo.</summary>
     public bool EstaSeparada => Estado == "SEPARADA" && VenceUtc > DateTime.UtcNow;
 }
+
+/// <summary>Asiento impreso en el boleto. La web recibe vacíos el nombre y el documento del pasajero.</summary>
+public sealed record AsientoBoleto(short Numero, int Piso, string Tipo, string CodigoPasajero, string? NombrePasajero,
+                                   string? DocumentoPasajero, decimal Precio);
+
+/// <summary>Datos del boleto de viaje de una reserva.</summary>
+public sealed record Boleto(
+    long ReservaId,
+    string Origen,
+    string Destino,
+    DateTime SaleUtc,
+    string Bus,
+    string Servicio,
+    string Canal,
+    string Estado,
+    string CreadaPor,
+    DateTime CreadaUtc,
+    DateTime VenceUtc,
+    DateTime? ConfirmadaUtc,
+    decimal MontoTotal,
+    decimal MontoPagado,
+    decimal Saldo,
+    IReadOnlyList<AsientoBoleto> Asientos)
+{
+    /// <summary>Solo las reservas pagadas o separadas tienen boleto que se pueda descargar.</summary>
+    public bool EsValido => Estado is "CONFIRMADA" or "SEPARADA";
+}
