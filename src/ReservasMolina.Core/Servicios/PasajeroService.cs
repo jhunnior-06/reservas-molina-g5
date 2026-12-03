@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using ReservasMolina.Core.Abstracciones;
-using ReservasMolina.Core.Comun;
 using ReservasMolina.Core.Errores;
 using ReservasMolina.Core.Modelos;
 
@@ -95,13 +94,10 @@ public sealed partial class PasajeroService
                 throw new ValidacionException("El teléfono debe tener entre 7 y 15 dígitos (por ejemplo, 987654321).");
         }
 
-        if (d.FechaNacimiento == default)
-            throw new ValidacionException("Ingrese la fecha de nacimiento.");
-        var hoy = DateOnly.FromDateTime(HoraLima.DesdeUtc(DateTime.UtcNow));
-        if (d.FechaNacimiento > hoy || Pasajero.CalcularEdad(d.FechaNacimiento, hoy) > 120)
-            throw new ValidacionException("La fecha de nacimiento no es válida.");
+        if (d.Edad is < 0 or > 120)
+            throw new ValidacionException("La edad debe estar entre 0 y 120 años.");
 
-        return new DatosPasajero(codigo, apellidos, nombres, tipo, numero, telefono, d.FechaNacimiento);
+        return new DatosPasajero(codigo, apellidos, nombres, tipo, numero, telefono, d.Edad);
     }
 
     /// <summary>Acepta "p - 123", "P 123" o "P123" y devuelve "P-123".</summary>

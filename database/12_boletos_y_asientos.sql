@@ -4,8 +4,9 @@
 
    Para una base que ya está instalada (local o Azure):
    - cat.Pasajero: apellidos, tipo y número de documento (DNI, carné de
-     extranjería o pasaporte), teléfono y fecha de nacimiento (la edad se
-     calcula). Los pasajeros que ya existían quedan con esos datos vacíos.
+     extranjería o pasaporte), teléfono y fecha de nacimiento (el script 13
+     la reemplaza por la edad). Los pasajeros que ya existían quedan con
+     esos datos vacíos.
    - venta.usp_GestionarPasajero: registra esos datos, genera el código
      P-n si no se indica y busca por código o por número de documento.
    - venta.usp_ObtenerBoleto: datos del boleto de una reserva (cabecera y

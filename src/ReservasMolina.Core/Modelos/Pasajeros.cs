@@ -1,5 +1,3 @@
-using ReservasMolina.Core.Comun;
-
 namespace ReservasMolina.Core.Modelos;
 
 /// <summary>Tipos de documento de identidad que acepta la boletería.</summary>
@@ -25,9 +23,9 @@ public sealed record DatosPasajero(
     string TipoDocumento,
     string NumeroDocumento,
     string? Telefono,
-    DateOnly FechaNacimiento);
+    int Edad);
 
-/// <summary>Pasajero registrado. Los pasajeros de demostración antiguos pueden no tener documento ni fecha de nacimiento.</summary>
+/// <summary>Pasajero registrado. Los pasajeros de demostración antiguos pueden no tener documento ni edad.</summary>
 public sealed record Pasajero(
     int PasajeroId,
     string Codigo,
@@ -36,21 +34,13 @@ public sealed record Pasajero(
     string? TipoDocumento,
     string? NumeroDocumento,
     string? Telefono,
-    DateOnly? FechaNacimiento,
+    int? Edad,
     bool Activo)
 {
     public string NombreCompleto => string.IsNullOrWhiteSpace(Apellidos) ? Nombres : $"{Apellidos}, {Nombres}";
 
     public string? Documento => NumeroDocumento is null ? null : $"{TipoDocumento} {NumeroDocumento}";
 
-    public int? Edad => FechaNacimiento is null ? null : CalcularEdad(FechaNacimiento.Value, DateOnly.FromDateTime(HoraLima.DesdeUtc(DateTime.UtcNow)));
-
-    public static int CalcularEdad(DateOnly nacimiento, DateOnly hoy)
-    {
-        var edad = hoy.Year - nacimiento.Year;
-        if (hoy < nacimiento.AddYears(edad)) edad--;
-        return edad;
-    }
 }
 
 /// <summary>Opción para elegir pasajero: solo código, sin nombre (canal web).</summary>

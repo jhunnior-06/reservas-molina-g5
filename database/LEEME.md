@@ -92,3 +92,10 @@ web muestra y permite descargar en PDF) y `venta.usp_ListarAsientosPasajeros` (e
 está cada pasajero, para Boletería). El cliente web solo ve el boleto de sus propias reservas y sin el
 nombre ni el documento de los pasajeros. Se puede ejecutar más de una vez. En Azure, conéctese a
 `SistemaReservasMolina` y pulse F5. **Ejecútelo antes de publicar la versión de la aplicación que lo usa.**
+
+## Actualización: edad del pasajero
+
+`13_edad_pasajero.sql` reemplaza la fecha de nacimiento del pasajero por su **edad** (0 a 120 años):
+agrega `cat.Pasajero.Edad`, la calcula para los pasajeros que ya tenían fecha de nacimiento, elimina
+esa columna y actualiza `venta.usp_GestionarPasajero`. Ejecútelo después del script 12 y antes de
+publicar la versión de la aplicación que lo usa.

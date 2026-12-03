@@ -34,8 +34,8 @@
         <input asp-for="Telefono" class="form-control" type="tel" autocomplete="off" placeholder="987654321" />
     </div>
     <div class="col-sm-6">
-        <label asp-for="FechaNacimiento" class="form-label">Fecha de nacimiento</label>
-        <input asp-for="FechaNacimiento" class="form-control" type="date" data-obligatorio />
-        <span asp-validation-for="FechaNacimiento" class="text-danger small"></span>
+        <label asp-for="Edad" class="form-label">Edad</label>
+        <input asp-for="Edad" class="form-control" type="number" min="0" max="120" step="1" data-obligatorio />
+        <span asp-validation-for="Edad" class="text-danger small"></span>
     </div>
 </div>

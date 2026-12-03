@@ -85,13 +85,10 @@ public sealed class PasajerosRepositorio : IPasajerosRepositorio
             await using var r = await cmd.ExecuteReaderAsync(ct);
             while (await r.ReadAsync(ct))
             {
-                var nacimiento = r.IsDBNull(r.GetOrdinal("FechaNacimiento"))
-                    ? (DateOnly?)null
-                    : DateOnly.FromDateTime(Convert.ToDateTime(r["FechaNacimiento"]));
                 lista.Add(new Pasajero(
                     r.Entero("PasajeroId"), r.Texto("CodigoDemo"), r.Texto("Nombre"), r.TextoONulo("Apellidos"),
                     r.TextoONulo("TipoDocumento"), r.TextoONulo("NumeroDocumento"), r.TextoONulo("Telefono"),
-                    nacimiento, Convert.ToBoolean(r["Activo"])));
+                    r.EnteroONulo("Edad"), Convert.ToBoolean(r["Activo"])));
             }
             return lista;
         });
@@ -112,7 +109,7 @@ public sealed class PasajerosRepositorio : IPasajerosRepositorio
             cmd.Agregar("@TipoDocumento", SqlDbType.VarChar, datos.TipoDocumento, 3);
             cmd.Agregar("@NumeroDocumento", SqlDbType.VarChar, datos.NumeroDocumento, 12);
             cmd.Agregar("@Telefono", SqlDbType.VarChar, datos.Telefono, 16);
-            cmd.Agregar("@FechaNacimiento", SqlDbType.Date, datos.FechaNacimiento.ToDateTime(TimeOnly.MinValue));
+            cmd.Agregar("@Edad", SqlDbType.TinyInt, (byte)datos.Edad);
         }
         return cmd;
     }

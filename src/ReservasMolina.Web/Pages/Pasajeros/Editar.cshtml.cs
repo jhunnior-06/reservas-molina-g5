@@ -34,7 +34,7 @@ public class EditarModel : PaginaBase
             TipoDocumento = p.TipoDocumento ?? TiposDocumento.Dni,
             NumeroDocumento = p.NumeroDocumento ?? string.Empty,
             Telefono = p.Telefono,
-            FechaNacimiento = p.FechaNacimiento
+            Edad = p.Edad
         };
         return Page();
     }
@@ -86,10 +86,11 @@ public class EditarModel : PaginaBase
         [StringLength(20)]
         public string? Telefono { get; set; }
 
-        [Required(ErrorMessage = "Ingrese la fecha de nacimiento.")]
-        public DateOnly? FechaNacimiento { get; set; }
+        [Required(ErrorMessage = "Ingrese la edad.")]
+        [Range(0, 120, ErrorMessage = "La edad debe estar entre 0 y 120 años.")]
+        public int? Edad { get; set; }
 
         public DatosPasajero ADatos() =>
-            new(Codigo, Apellidos, Nombres, TipoDocumento, NumeroDocumento, Telefono, FechaNacimiento ?? default);
+            new(Codigo, Apellidos, Nombres, TipoDocumento, NumeroDocumento, Telefono, Edad ?? -1);
     }
 }
