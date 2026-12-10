@@ -107,3 +107,11 @@ apellidos, nombres, tipo y número de documento (DNI, carné de extranjería o p
 además de su correo. Agrega `Apellidos`, `Nombres` y `Edad` a `seg.UsuarioApp`, pasa el nombre completo
 anterior a `Nombres`, convierte la fecha de nacimiento en edad y la elimina, y cambia el tipo `PASAPORTE`
 por `PAS`. Ejecútelo después del script 13 y antes de publicar la versión de la aplicación que lo usa.
+
+## Actualización: triggers de protección y trazabilidad
+
+`15_triggers.sql` agrega tres triggers al de auditoría de reservas: `aud.tr_EventoReserva_Proteger`
+(el historial de auditoría no se modifica ni se borra), `venta.tr_Pago_Proteger` (un pago registrado
+no se modifica ni se borra) y `cat.tr_Pasajero_Auditar` (registra en `aud.CambioPasajero` cada cambio
+de los datos de un pasajero, con el valor anterior, el nuevo, el actor y la fecha). La prueba
+`pruebas/P14_triggers.sql` demuestra los rechazos y el registro, y revierte todo al terminar.
